@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { ENQUIRY_PATH, handleEnquiry } from "./lib/enquiry";
 import {
   AE_GTM_ID,
   AE_ORIGIN,
@@ -267,6 +268,7 @@ export default {
       const origin = originForHost(host);
       if (url.pathname === "/robots.txt") return robotsTxt(origin);
       if (url.pathname === "/sitemap.xml") return await sitemapXml(origin, isUaeHost(host));
+      if (url.pathname === ENQUIRY_PATH) return await handleEnquiry(request, env);
 
       const handler = await getServerEntry();
       const response = await normalizeCatastrophicSsrResponse(
