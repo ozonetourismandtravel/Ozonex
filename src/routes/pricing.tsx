@@ -144,6 +144,8 @@ function PricingPage() {
     message: "",
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [honeypot, setHoneypot] = useState("");
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -237,20 +239,27 @@ function PricingPage() {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) return;
     setStatus("sending");
+    setErrorMsg("");
 
-    const body = [
-      `Name: ${form.name}`,
-      `Company: ${form.company}`,
-      `Email: ${form.email}`,
-      `Phone: ${form.phone}`,
-      `Team Size: ${form.teamSize}`,
-      `Service: ${form.service}`,
-      `Message: ${form.message}`,
-    ].join("\n");
-
-    const mailtoLink = `mailto:${site.contactEmail}?subject=Ozonex Enquiry from ${encodeURIComponent(form.name)} — ${encodeURIComponent(form.company)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoLink;
-    setStatus("sent");
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...form, website: honeypot }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Could not send your enquiry. Please try again.");
+      }
+      setStatus("sent");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not send your enquiry. Please try again.",
+      );
+      setStatus("error");
+    }
   };
 
   const inputStyle: React.CSSProperties = {
@@ -466,6 +475,24 @@ function PricingPage() {
               </div>
             </div>
 
+            {/* Honeypot field for bots — hidden from real users */}
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+            />
+
+            {status === "error" && errorMsg && (
+              <p role="alert" style={{ marginTop: 20, fontSize: 14, color: "#dc2626" }}>
+                {errorMsg}
+              </p>
+            )}
+
             <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <button
                 onClick={handleSubmit}
@@ -484,7 +511,7 @@ function PricingPage() {
                 }}
               >
                 {status === "idle" && "Send Enquiry →"}
-                {status === "sending" && "Opening mail client…"}
+                {status === "sending" && "Sending…"}
                 {status === "sent" && "✓ Enquiry sent"}
                 {status === "error" && "Try again"}
               </button>
