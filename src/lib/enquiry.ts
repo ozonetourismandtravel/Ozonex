@@ -13,7 +13,7 @@
 export const ENQUIRY_PATH = "/api/enquiry";
 
 const DEFAULT_TO = "tresaj@ozonegroupglobal.com";
-const DEFAULT_FROM = "Ozonex Website <onboarding@resend.dev>";
+const DEFAULT_FROM = "Ozonex Website <enquiries@ozonextravel.com>";
 
 type EnquiryEnv = {
   RESEND_API_KEY?: string;
@@ -55,6 +55,16 @@ function htmlEscape(value: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+// Drops anything accidentally pasted after the closing ">" (or around a bare address).
+function cleanFrom(value?: string): string {
+  if (!value) return "";
+  const v = value.trim();
+  const named = v.match(/^[^<>]*<[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>/);
+  if (named) return named[0].trim();
+  const bare = v.match(/^[^\s@<>]+@[^\s@<>]+\.[A-Za-z]+/);
+  return bare ? bare[0] : "";
 }
 
 function isAllowedOrigin(request: Request): boolean {
@@ -132,7 +142,7 @@ export async function handleEnquiry(request: Request, env: unknown): Promise<Res
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      from: e.ENQUIRY_FROM || DEFAULT_FROM,
+      from: cleanFrom(e.ENQUIRY_FROM) || DEFAULT_FROM,
       to: [e.ENQUIRY_TO || DEFAULT_TO],
       reply_to: data.email,
       subject,
