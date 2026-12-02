@@ -2,7 +2,7 @@ import {defineCliConfig} from 'sanity/cli'
 
 export default defineCliConfig({
   api: {
-    projectId: 'rf5wt8v7',
+    projectId: 'zaa8em17',
     dataset: 'production'
   },
   deployment: {

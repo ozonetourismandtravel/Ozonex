@@ -7,7 +7,7 @@ export default defineConfig({
   name: 'default',
   title: 'Ozonex - Blogs',
 
-  projectId: 'rf5wt8v7',
+  projectId: 'zaa8em17',
   dataset: 'production',
 
   plugins: [structureTool(), visionTool(), table()],
