@@ -99,6 +99,27 @@ const services = [
   "Other",
 ];
 
+const demoSlots = [
+  "10:00 – 10:30 AM",
+  "11:00 – 11:30 AM",
+  "12:00 – 12:30 PM",
+  "2:00 – 2:30 PM",
+  "3:00 – 3:30 PM",
+  "4:00 – 4:30 PM",
+  "5:00 – 5:30 PM",
+];
+const demoTimezones = [
+  "IST — India (UTC+5:30)",
+  "GST — UAE (UTC+4)",
+  "GMT/BST — UK",
+  "CET — Central Europe",
+  "ET — US East",
+  "PT — US West",
+  "SGT — Singapore (UTC+8)",
+];
+
+type FormMode = "enquiry" | "demo";
+
 type FormState = {
   name: string;
   company: string;
@@ -107,7 +128,16 @@ type FormState = {
   teamSize: string;
   service: string;
   message: string;
+  demoDate: string;
+  demoSlot: string;
+  demoTimezone: string;
 };
+
+function todayIso(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 export const Route = createFileRoute("/pricing")({
   head: () => {
@@ -142,7 +172,11 @@ function PricingPage() {
     teamSize: "",
     service: "",
     message: "",
+    demoDate: "",
+    demoSlot: "",
+    demoTimezone: getIsUaeSite() ? demoTimezones[1] : demoTimezones[0],
   });
+  const [mode, setMode] = useState<FormMode>("enquiry");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -214,8 +248,10 @@ function PricingPage() {
       );
     });
 
-    // Scroll to #enquire if hash is present
-    if (window.location.hash === "#enquire") {
+    // Scroll to the form if #enquire or #demo is present; #demo also opens demo mode.
+    const hash = window.location.hash;
+    if (hash === "#demo") setMode("demo");
+    if (hash === "#enquire" || hash === "#demo") {
       setTimeout(() => {
         const el = document.getElementById("enquire");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -235,17 +271,47 @@ function PricingPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const isDemo = mode === "demo";
+
+  const switchMode = (next: FormMode) => {
+    setMode(next);
+    if (status !== "sending") {
+      setStatus("idle");
+      setErrorMsg("");
+    }
+  };
+
+  const goToForm = (next: FormMode) => {
+    switchMode(next);
+    const el = document.getElementById("enquire");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleSubmit = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+    if (!form.name || !form.email || !form.message) {
+      setErrorMsg("Please fill in your name, work email and requirements.");
+      setStatus("error");
+      return;
+    }
+    if (isDemo && (!form.demoDate || !form.demoSlot)) {
+      setErrorMsg("Please choose a date and time slot for your demo.");
+      setStatus("error");
+      return;
+    }
     setStatus("sending");
     setErrorMsg("");
+
+    const { demoDate, demoSlot, demoTimezone, ...base } = form;
+    const payload = isDemo
+      ? { ...base, type: "demo", demoDate, demoSlot, demoTimezone }
+      : { ...base, type: "enquiry" };
 
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, website: honeypot }),
+        body: JSON.stringify({ ...payload, website: honeypot }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
@@ -349,6 +415,43 @@ function PricingPage() {
           ))}
         </div>
 
+        <div className="hero-fade mt-10 flex flex-wrap justify-center gap-4 relative z-10">
+          <button
+            type="button"
+            onClick={() => goToForm("demo")}
+            style={{
+              background: "var(--gold)",
+              color: "var(--ink)",
+              border: "none",
+              borderRadius: 999,
+              padding: "15px 34px",
+              fontSize: 14,
+              fontFamily: "Poppins, sans-serif",
+              letterSpacing: "0.05em",
+              cursor: "pointer",
+            }}
+          >
+            Book your Demo →
+          </button>
+          <button
+            type="button"
+            onClick={() => goToForm("enquiry")}
+            style={{
+              background: "transparent",
+              color: "#fff",
+              border: "1px solid rgba(255,255,255,0.35)",
+              borderRadius: 999,
+              padding: "15px 34px",
+              fontSize: 14,
+              fontFamily: "Poppins, sans-serif",
+              letterSpacing: "0.05em",
+              cursor: "pointer",
+            }}
+          >
+            Get a Custom Quote
+          </button>
+        </div>
+
         <TornEdge fill="var(--cream)" position="bottom" />
       </section>
 
@@ -369,23 +472,64 @@ function PricingPage() {
               boxShadow: "0 4px 40px rgba(28,20,16,0.08)",
             }}
           >
+            <div
+              role="tablist"
+              aria-label="Choose enquiry type"
+              className="inline-flex mb-8"
+              style={{
+                background: "rgba(28,20,16,0.05)",
+                borderRadius: 999,
+                padding: 4,
+              }}
+            >
+              {(
+                [
+                  ["enquiry", "Send Enquiry"],
+                  ["demo", "Book a Demo"],
+                ] as const
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === m}
+                  onClick={() => switchMode(m)}
+                  style={{
+                    background: mode === m ? "var(--ink)" : "transparent",
+                    color: mode === m ? "#fff" : "var(--muted-warm)",
+                    border: "none",
+                    borderRadius: 999,
+                    padding: "10px 22px",
+                    fontSize: 13,
+                    fontFamily: "Poppins, sans-serif",
+                    letterSpacing: "0.04em",
+                    cursor: "pointer",
+                    transition: "background 0.2s, color 0.2s",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
             <div className="eyebrow" style={{ color: "var(--gold)" }}>
-              Send us an enquiry
+              {isDemo ? "Book your demo" : "Send us an enquiry"}
             </div>
             <h2
               className="font-display mt-4"
               style={{ fontSize: "clamp(28px,3vw,40px)", color: "var(--ink)", lineHeight: 1.1 }}
             >
-              Let's talk about
+              {isDemo ? "See Ozonex" : "Let's talk about"}
               <br />
-              your travel programme
+              {isDemo ? "in action" : "your travel programme"}
             </h2>
             <p
               className="mt-4"
               style={{ fontSize: 14, color: "var(--muted-warm)", lineHeight: 1.7 }}
             >
-              Fill in the form and a member of our enterprise team will reach out within one
-              business day.
+              {isDemo
+                ? "Pick a date and time that suits you. A product specialist will confirm your slot and walk you through the platform."
+                : "Fill in the form and a member of our enterprise team will reach out within one business day."}
             </p>
 
             <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -462,8 +606,56 @@ function PricingPage() {
                   ))}
                 </select>
               </div>
+              {isDemo && (
+                <>
+                  <div>
+                    <label style={labelStyle}>Preferred Date *</label>
+                    <input
+                      name="demoDate"
+                      type="date"
+                      min={todayIso()}
+                      value={form.demoDate}
+                      onChange={handleChange}
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Time Slot *</label>
+                    <select
+                      name="demoSlot"
+                      value={form.demoSlot}
+                      onChange={handleChange}
+                      style={inputStyle}
+                    >
+                      <option value="">Select a slot</option>
+                      {demoSlots.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label style={labelStyle}>Timezone</label>
+                    <select
+                      name="demoTimezone"
+                      value={form.demoTimezone}
+                      onChange={handleChange}
+                      style={inputStyle}
+                    >
+                      {demoTimezones.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
               <div className="md:col-span-2">
-                <label style={labelStyle}>Tell us about your requirements *</label>
+                <label style={labelStyle}>
+                  {isDemo ? "What would you like to see? *" : "Tell us about your requirements *"}
+                </label>
                 <textarea
                   name="message"
                   value={form.message}
@@ -510,9 +702,9 @@ function PricingPage() {
                   transition: "background 0.2s",
                 }}
               >
-                {status === "idle" && "Send Enquiry →"}
+                {status === "idle" && (isDemo ? "Book Demo →" : "Send Enquiry →")}
                 {status === "sending" && "Sending…"}
-                {status === "sent" && "✓ Enquiry sent"}
+                {status === "sent" && (isDemo ? "✓ Demo requested" : "✓ Enquiry sent")}
                 {status === "error" && "Try again"}
               </button>
               <p
