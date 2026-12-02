@@ -4,7 +4,8 @@
 // Required Worker secret:
 //   RESEND_API_KEY   — `npx wrangler secret put RESEND_API_KEY`
 // Optional Worker vars/secrets:
-//   ENQUIRY_TO       — recipient (default: tresaj@ozonegroupglobal.com)
+//   ENQUIRY_TO       — extra recipient(s), comma-separated. Added to the
+//                      default inboxes (DEFAULT_TO below), not instead of them.
 //   ENQUIRY_FROM     — sender; must be on a domain verified in Resend,
 //                      e.g. "Ozonex Website <enquiries@ozonextravel.com>".
 //                      Default "onboarding@resend.dev" only delivers to the
@@ -12,7 +13,8 @@
 
 export const ENQUIRY_PATH = "/api/enquiry";
 
-const DEFAULT_TO = "tresaj@ozonegroupglobal.com";
+// Every enquiry and demo booking goes to all of these inboxes.
+const DEFAULT_TO = ["tresaj@ozonegroupglobal.com", "itsupport@ozonetravel.in"];
 const DEFAULT_FROM = "Ozonex Website <enquiries@ozonextravel.com>";
 
 type EnquiryEnv = {
@@ -24,6 +26,28 @@ type EnquiryEnv = {
 const FIELDS = ["name", "company", "email", "phone", "teamSize", "service", "message"] as const;
 type Field = (typeof FIELDS)[number];
 type Enquiry = Record<Field, string>;
+
+const DEMO_FIELDS = ["demoDate", "demoSlot", "demoTimezone"] as const;
+type DemoField = (typeof DEMO_FIELDS)[number];
+
+const DEMO_LABELS: Record<DemoField, string> = {
+  demoDate: "Demo Date",
+  demoSlot: "Time Slot",
+  demoTimezone: "Timezone",
+};
+
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+
+function recipients(extra?: string): string[] {
+  const list = [...DEFAULT_TO];
+  for (const addr of (extra ?? "").split(",")) {
+    const a = addr.trim();
+    if (a && EMAIL_RE.test(a) && !list.some((x) => x.toLowerCase() === a.toLowerCase())) {
+      list.push(a);
+    }
+  }
+  return list;
+}
 
 const LABELS: Record<Field, string> = {
   name: "Name",
@@ -111,26 +135,44 @@ export async function handleEnquiry(request: Request, env: unknown): Promise<Res
   if (!data.name || !data.email || !data.message) {
     return json(400, { ok: false, error: "Name, email and message are required" });
   }
-  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email)) {
+  if (!EMAIL_RE.test(data.email)) {
     return json(400, { ok: false, error: "Please enter a valid email address" });
   }
 
+  const isDemo = raw.type === "demo";
+  const demo = {} as Record<DemoField, string>;
+  for (const f of DEMO_FIELDS) {
+    demo[f] = isDemo && typeof raw[f] === "string" ? (raw[f] as string).trim().slice(0, 100) : "";
+  }
+  if (isDemo && (!demo.demoDate || !demo.demoSlot)) {
+    return json(400, { ok: false, error: "Please choose a demo date and time slot" });
+  }
+
+  // Label/value rows for the email: demo details first, then the form fields.
+  const lines: [string, string][] = [
+    ...(isDemo ? DEMO_FIELDS.map((f) => [DEMO_LABELS[f], demo[f]] as [string, string]) : []),
+    ...FIELDS.map((f) => [LABELS[f], data[f]] as [string, string]),
+  ];
+
   const site = new URL(request.url).hostname;
-  const subject = `Ozonex Enquiry from ${data.name}${data.company ? ` — ${data.company}` : ""}`
+  const subject = `Ozonex ${isDemo ? "Demo Booking" : "Enquiry"} from ${data.name}${data.company ? ` — ${data.company}` : ""}`
     .replace(/[\r\n]+/g, " ")
     .slice(0, 200);
 
   const text =
-    FIELDS.map((f) => `${LABELS[f]}: ${data[f] || "-"}`).join("\n") + `\n\nSubmitted on: ${site}`;
+    lines.map(([label, value]) => `${label}: ${value || "-"}`).join("\n") +
+    `\n\nSubmitted on: ${site}`;
 
-  const rows = FIELDS.map(
-    (f) =>
-      `<tr><td style="padding:6px 12px;color:#666;vertical-align:top;white-space:nowrap">${LABELS[f]}</td>` +
-      `<td style="padding:6px 12px;white-space:pre-wrap">${htmlEscape(data[f] || "-")}</td></tr>`,
-  ).join("");
+  const rows = lines
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 12px;color:#666;vertical-align:top;white-space:nowrap">${label}</td>` +
+        `<td style="padding:6px 12px;white-space:pre-wrap">${htmlEscape(value || "-")}</td></tr>`,
+    )
+    .join("");
   const html =
     `<div style="font-family:Arial,sans-serif;font-size:14px">` +
-    `<h2 style="margin:0 0 12px">New enquiry from the Ozonex pricing page</h2>` +
+    `<h2 style="margin:0 0 12px">${isDemo ? "New demo booking" : "New enquiry"} from the Ozonex pricing page</h2>` +
     `<table style="border-collapse:collapse">${rows}</table>` +
     `<p style="color:#888;font-size:12px;margin-top:16px">Submitted on ${htmlEscape(site)}. Reply to this email to respond to the sender.</p>` +
     `</div>`;
@@ -143,7 +185,7 @@ export async function handleEnquiry(request: Request, env: unknown): Promise<Res
     },
     body: JSON.stringify({
       from: cleanFrom(e.ENQUIRY_FROM) || DEFAULT_FROM,
-      to: [e.ENQUIRY_TO || DEFAULT_TO],
+      to: recipients(e.ENQUIRY_TO),
       reply_to: data.email,
       subject,
       text,
