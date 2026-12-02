@@ -5,7 +5,7 @@
 //   RESEND_API_KEY   — `npx wrangler secret put RESEND_API_KEY`
 // Optional Worker vars/secrets:
 //   ENQUIRY_TO       — extra recipient(s), comma-separated. Added to the
-//                      default inboxes (DEFAULT_TO below), not instead of them.
+//                      default inbox (DEFAULT_TO below), not instead of it.
 //   ENQUIRY_FROM     — sender; must be on a domain verified in Resend,
 //                      e.g. "Ozonex Website <enquiries@ozonextravel.com>".
 //                      Default "onboarding@resend.dev" only delivers to the
@@ -13,8 +13,10 @@
 
 export const ENQUIRY_PATH = "/api/enquiry";
 
-// Every enquiry and demo booking goes to all of these inboxes.
-const DEFAULT_TO = ["tresaj@ozonegroupglobal.com", "itsupport@ozonetravel.in"];
+// Every enquiry and demo booking goes to these inboxes.
+const DEFAULT_TO = ["tresaj@ozonegroupglobal.com"];
+// Blind copy: receives every email, but is hidden from the other recipients.
+const BCC = ["itsupport@ozonetravel.in"];
 const DEFAULT_FROM = "Ozonex Website <enquiries@ozonextravel.com>";
 
 type EnquiryEnv = {
@@ -42,7 +44,8 @@ function recipients(extra?: string): string[] {
   const list = [...DEFAULT_TO];
   for (const addr of (extra ?? "").split(",")) {
     const a = addr.trim();
-    if (a && EMAIL_RE.test(a) && !list.some((x) => x.toLowerCase() === a.toLowerCase())) {
+    const seen = [...list, ...BCC].some((x) => x.toLowerCase() === a.toLowerCase());
+    if (a && EMAIL_RE.test(a) && !seen) {
       list.push(a);
     }
   }
@@ -186,6 +189,7 @@ export async function handleEnquiry(request: Request, env: unknown): Promise<Res
     body: JSON.stringify({
       from: cleanFrom(e.ENQUIRY_FROM) || DEFAULT_FROM,
       to: recipients(e.ENQUIRY_TO),
+      bcc: BCC,
       reply_to: data.email,
       subject,
       text,
