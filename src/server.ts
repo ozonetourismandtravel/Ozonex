@@ -11,7 +11,9 @@ import {
   INDIA_ONLY_PATHS,
   STATIC_PATHS,
   isUaeHost,
+  BLOG_MARKET_FILTER,
   originForHost,
+  type Market,
 } from "./lib/seo";
 
 type ServerEntry = {
@@ -79,11 +81,16 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 // ---- SEO: robots.txt, sitemap.xml, canonicals, hreflang, GTM ------------------
 
-const SANITY_QUERY_URL =
-  "https://zaa8em17.apicdn.sanity.io/v2026-06-11/data/query/production?query=" +
-  encodeURIComponent(
-    `*[_type=="blog" && defined(slug.current)]{"slug": slug.current, "updated": _updatedAt}`,
+// Blog slugs for one domain's sitemap: posts set to that market or Both
+// (posts without "Publish on" are listed on both sites).
+function sanityBlogSlugsUrl(market: Market): string {
+  const query = `*[_type=="blog" && defined(slug.current) && ${BLOG_MARKET_FILTER}]{"slug": slug.current, "updated": _updatedAt}`;
+  return (
+    "https://zaa8em17.apicdn.sanity.io/v2026-06-11/data/query/production?query=" +
+    encodeURIComponent(query) +
+    `&${encodeURIComponent("$market")}=${encodeURIComponent(JSON.stringify(market))}`
   );
+}
 
 function isIndiaOnlyPath(pathname: string): boolean {
   return (INDIA_ONLY_PATHS as readonly string[]).includes(pathname);
@@ -123,7 +130,7 @@ async function sitemapXml(origin: string, uae: boolean): Promise<Response> {
   }));
 
   try {
-    const res = await fetch(SANITY_QUERY_URL);
+    const res = await fetch(sanityBlogSlugsUrl(uae ? "uae" : "india"));
     if (res.ok) {
       const data = (await res.json()) as { result?: { slug?: string; updated?: string }[] };
       for (const post of data.result ?? []) {
@@ -199,6 +206,12 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
 
   let html = await response.text();
 
+  // Blog posts tag themselves with their "Publish on" value; read it, then drop the tag.
+  const publishOnTag = /<meta[^>]+name=["']ozonex:publish-on["'][^>]*>/i;
+  const publishOn = html.match(publishOnTag)?.[0].match(/content=["']([^"']*)["']/i)?.[1] ?? "both";
+  html = html.replace(publishOnTag, "");
+  const singleMarketPost = publishOn === "india" || publishOn === "uae";
+
   html = html.replace(/https:\/\/(www\.)?ozonex\.com/g, COM_ORIGIN);
   html = html.replace(/https:\/\/www\.ozonextravel\.com/g, COM_ORIGIN);
   if (uae && !indiaOnly) {
@@ -214,7 +227,14 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
     headExtras.push(`<meta property="og:url" content="${xmlEscape(selfUrl)}"/>`);
   }
 
-  if (!url.pathname.startsWith("/admin")) {
+  if (url.pathname.startsWith("/admin")) {
+    headExtras.push(`<meta name="robots" content="noindex, nofollow"/>`);
+  } else if (singleMarketPost) {
+    // Post exists on one domain only: no alternate on the other domain.
+    headExtras.push(
+      `<link rel="alternate" hreflang="${publishOn === "uae" ? "en-AE" : "en-IN"}" href="${xmlEscape(selfUrl)}"/>`,
+    );
+  } else {
     const comUrl = path === "/" ? `${COM_ORIGIN}/` : `${COM_ORIGIN}${path}`;
     const aeUrl = path === "/" ? `${AE_ORIGIN}/` : `${AE_ORIGIN}${path}`;
     headExtras.push(`<link rel="alternate" hreflang="en-IN" href="${xmlEscape(comUrl)}"/>`);
@@ -222,8 +242,6 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
       headExtras.push(`<link rel="alternate" hreflang="en-AE" href="${xmlEscape(aeUrl)}"/>`);
     }
     headExtras.push(`<link rel="alternate" hreflang="x-default" href="${xmlEscape(comUrl)}"/>`);
-  } else {
-    headExtras.push(`<meta name="robots" content="noindex, nofollow"/>`);
   }
 
   if (uae) {
