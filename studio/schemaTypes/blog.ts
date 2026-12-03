@@ -22,6 +22,24 @@ export default defineType({
     }),
 
     defineField({
+      name: 'publishOn',
+      title: 'Publish on',
+      type: 'string',
+      description:
+        'Which site shows this post. Posts saved before this field existed appear on both sites.',
+      options: {
+        list: [
+          {title: 'India (ozonextravel.com)', value: 'india'},
+          {title: 'UAE (ozonextravel.ae)', value: 'uae'},
+          {title: 'Both', value: 'both'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'both',
+    }),
+
+    defineField({
       name: 'excerpt',
       title: 'Excerpt',
       type: 'text',
