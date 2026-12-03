@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/seo";
 import { client } from "../lib/sanity";
+import { BLOG_MARKET_FILTER, currentMarket } from "../lib/market";
 import { createImageUrlBuilder } from "@sanity/image-url";
 function BlogsSkeleton() {
   return (
@@ -44,15 +45,18 @@ export const Route = createFileRoute("/blogs/")({
   }),
   loader: async () => {
     try {
-      const blogs = await client.fetch(`
-        *[_type=="blog"] | order(_createdAt desc){
+      const blogs = await client.fetch(
+        `
+        *[_type=="blog" && ${BLOG_MARKET_FILTER}] | order(_createdAt desc){
           _id,
           title,
           excerpt,
           slug,
           coverImage
         }
-      `);
+      `,
+        { market: currentMarket() },
+      );
       return blogs ?? [];
     } catch (error) {
       console.error("Failed to fetch blogs:", error);
