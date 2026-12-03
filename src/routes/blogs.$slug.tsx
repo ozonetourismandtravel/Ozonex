@@ -1,5 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { client } from "../lib/sanity";
+import { AE_ORIGIN, COM_ORIGIN } from "../lib/seo";
+import { BLOG_MARKET_FILTER, canonicalOriginForPost, currentMarket } from "../lib/market";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { PortableText } from "@portabletext/react";
 import { useEffect } from "react";
@@ -19,6 +21,20 @@ function urlFor(source: any) {
 // inline <script> tag when it's injected via dangerouslySetInnerHTML.
 function safeJsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+// Canonical URL for a post on the domain it belongs to. A canonical set in Sanity is kept,
+// but if it points at one of our own domains its origin is corrected to the post's domain.
+function postCanonicalUrl(blog: any, slug: string): string {
+  const origin: string = blog.canonicalOrigin || COM_ORIGIN;
+  const custom: string | undefined = blog.seo?.canonicalUrl;
+  if (custom) {
+    for (const own of [COM_ORIGIN, AE_ORIGIN, "https://www.ozonextravel.com", "https://www.ozonextravel.ae"]) {
+      if (custom === own || custom.startsWith(`${own}/`)) return origin + custom.slice(own.length);
+    }
+    return custom;
+  }
+  return `${origin}/blogs/${slug}`;
 }
 
 function buildArticleSchema(blog: any, canonicalUrl: string, ogImage: string) {
@@ -42,7 +58,7 @@ function buildArticleSchema(blog: any, canonicalUrl: string, ogImage: string) {
       name: "Ozonex",
       logo: {
         "@type": "ImageObject",
-        url: "https://ozonextravel.com/assets/logo-DTdbA1Mw.png",
+        url: `${blog.canonicalOrigin || COM_ORIGIN}/assets/logo-DTdbA1Mw.png`,
       },
     },
     mainEntityOfPage: {
@@ -54,19 +70,25 @@ function buildArticleSchema(blog: any, canonicalUrl: string, ogImage: string) {
 
 export const Route = createFileRoute("/blogs/$slug")({
   loader: async ({ params }) => {
+    const market = currentMarket();
+    let blog: any;
     try {
-      const blog = await client.fetch(
-        `*[_type=="blog" && slug.current == $slug][0]{
-          _id, title, excerpt, coverImage, content,
+      // Only posts published on this domain ("Publish on" = this market or Both;
+      // posts without the field show on both sites).
+      blog = await client.fetch(
+        `*[_type=="blog" && slug.current == $slug && ${BLOG_MARKET_FILTER}][0]{
+          _id, title, excerpt, coverImage, content, publishOn,
           seo, _createdAt, _updatedAt, publishedAt, author
         }`,
-        { slug: params.slug },
+        { slug: params.slug, market },
       );
-      return blog ?? null;
     } catch (error) {
       console.error("Failed to fetch blog:", error);
       return null;
     }
+    // Not published on this domain (or no such post): real 404 via the site's not-found page.
+    if (!blog) throw notFound();
+    return { ...blog, canonicalOrigin: canonicalOriginForPost(blog.publishOn, market) };
   },
 
   head: ({ loaderData, params }) => {
@@ -74,8 +96,7 @@ export const Route = createFileRoute("/blogs/$slug")({
 
     const title = loaderData.seo?.metaTitle || loaderData.title;
     const description = loaderData.seo?.metaDescription || loaderData.excerpt;
-    const canonicalUrl =
-      loaderData.seo?.canonicalUrl || `https://ozonextravel.com/blogs/${params.slug}`;
+    const canonicalUrl = postCanonicalUrl(loaderData, params.slug);
 
     const ogImage = loaderData.coverImage
       ? urlFor(loaderData.coverImage).width(1200).height(630).fit("crop").url()
@@ -96,6 +117,8 @@ export const Route = createFileRoute("/blogs/$slug")({
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: trimDescription(description) },
         { name: "twitter:image", content: ogImage },
+        // Read (and removed) by src/server.ts to set hreflang for single-market posts.
+        { name: "ozonex:publish-on", content: loaderData.publishOn || "both" },
       ],
       links: [{ rel: "canonical", href: canonicalUrl }],
     };
@@ -130,7 +153,7 @@ function BlogPage() {
     );
   }
 
-  const canonicalUrl = blog.seo?.canonicalUrl || `https://ozonextravel.com/blogs/${slug}`;
+  const canonicalUrl = postCanonicalUrl(blog, slug);
   const ogImage = blog.coverImage
     ? urlFor(blog.coverImage).width(1200).height(630).fit("crop").url()
     : DEFAULT_OG_IMAGE;

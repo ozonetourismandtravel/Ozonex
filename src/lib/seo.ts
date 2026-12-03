@@ -15,6 +15,14 @@ export const AE_GTM_ID = "GTM-MVBFJJCH";
 // Google Analytics 4 (Google tag) for ozonextravel.com
 export const COM_GA4_ID = "G-70VQN43JLV";
 
+// Blog "Publish on" (Sanity field publishOn): "india" = .com only, "uae" = .ae only,
+// "both" = both sites. Posts saved before the field existed have no value and show on both.
+export type Market = "india" | "uae";
+export type PublishOn = Market | "both";
+
+// GROQ condition: post is published on $market.
+export const BLOG_MARKET_FILTER = `(!defined(publishOn) || publishOn == "both" || publishOn == $market)`;
+
 export function isUaeHost(hostname: string): boolean {
   return hostname.toLowerCase().endsWith(".ae");
 }
