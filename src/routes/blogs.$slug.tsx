@@ -3,8 +3,18 @@ import { client } from "../lib/sanity";
 import { AE_ORIGIN, COM_ORIGIN } from "../lib/seo";
 import { BLOG_MARKET_FILTER, canonicalOriginForPost, currentMarket } from "../lib/market";
 import { createImageUrlBuilder } from "@sanity/image-url";
-import { PortableText } from "@portabletext/react";
-import { useEffect } from "react";
+import { PortableText, type PortableTextComponents } from "@portabletext/react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ChevronDown, Clock, Plane } from "lucide-react";
+import {
+  buildToc,
+  headingIds,
+  readingMinutes,
+  segmentContent,
+  type ContentSegment,
+  type PTBlock,
+  type TocItem,
+} from "../lib/blogContent";
 import { gsap } from "gsap";
 
 const DEFAULT_OG_IMAGE =
@@ -147,6 +157,17 @@ function BlogPage() {
   const blog = Route.useLoaderData();
   const { slug } = Route.useParams();
 
+  const content: PTBlock[] = blog?.content ?? [];
+  const ids = useMemo(() => headingIds(content), [content]);
+  const toc = useMemo(() => buildToc(content, ids), [content, ids]);
+  const segments = useMemo(() => segmentContent(content), [content]);
+  const components = useMemo(() => articleComponents(ids), [ids]);
+  const minutes = useMemo(
+    () => readingMinutes(content, blog?.title, blog?.excerpt),
+    [content, blog?.title, blog?.excerpt],
+  );
+  const activeId = useActiveHeading(toc);
+
   if (!blog) {
     return (
       <div className="min-h-screen bg-black text-white grid place-items-center">Blog not found</div>
@@ -158,171 +179,257 @@ function BlogPage() {
     ? urlFor(blog.coverImage).width(1200).height(630).fit("crop").url()
     : DEFAULT_OG_IMAGE;
   const articleSchema = buildArticleSchema(blog, canonicalUrl, ogImage);
+  const showToc = toc.length >= 2;
 
   return (
-    <div className="min-h-screen bg-[#111827] text-white">
+    <div className="ozx-blog min-h-screen text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }}
       />
-      <div className="relative">
-        {blog?.coverImage && (
-          <img
-            src={urlFor(blog.coverImage).width(1800).url()}
-            alt={blog?.title}
-            className="
-        w-full
-        h-[40vh]
-        md:h-[65vh]
-        object-cover
-        rounded-b-[40px]
-      "
-          />
-        )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#081325]" />
-      </div>
-      <div
-        className="
-max-w-6xl
-mx-auto
-px-6
-py-20
-"
-      >
-        <div
-          className="
-            inline-block
-            px-4
-            py-2
-            rounded-full
-            bg-blue-500/20
-            text-blue-300
-            text-sm
-            mb-6
-          "
-        >
-          INSIGHTS
-        </div>
+      <div className={`ozx-blog-grid${showToc ? "" : " ozx-blog-grid--single"}`}>
+        <article className="ozx-article">
+          <header className="ozx-article-header">
+            <span className="ozx-eyebrow">Insights</span>
+            <h1 className="ozx-title">{blog.title}</h1>
+            {blog.excerpt && <p className="ozx-dek">{blog.excerpt}</p>}
+            <p className="ozx-meta">
+              <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{minutes} min read</span>
+            </p>
+            {blog.coverImage && (
+              <img
+                src={urlFor(blog.coverImage).width(1560).fit("max").url()}
+                alt={blog.title}
+                width={1560}
+                height={878}
+                fetchPriority="high"
+                className="ozx-cover"
+              />
+            )}
+          </header>
 
-        <h1
-          className="
-text-5xl
-md:text-7xl
-font-light
-leading-[1]
-mb-10
-"
-        >
-          {blog.title}
-        </h1>
+          {showToc && (
+            <details className="ozx-toc-mobile">
+              <summary>
+                <span>In this article</span>
+                <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
+              </summary>
+              <TocList items={toc} activeId={activeId} />
+            </details>
+          )}
 
-        <p
-          className="
-text-2xl
-text-white/70
-leading-relaxed
-mb-16
-"
-        >
-          {blog.excerpt}
-        </p>
+          <div className="ozx-prose">
+            {segments.map((segment, i) =>
+              segment.kind === "content" ? (
+                <PortableText
+                  key={i}
+                  value={segment.blocks}
+                  components={components}
+                  onMissingComponent={false}
+                />
+              ) : (
+                <FaqSection key={i} segment={segment} components={components} />
+              ),
+            )}
+          </div>
 
-        <div
-          className="
-prose
-prose-invert
-prose-lg
-max-w-none
+          <aside className="ozx-cta" aria-labelledby="ozx-cta-title">
+            <div className="ozx-cta-icon" aria-hidden="true">
+              <Plane size={22} strokeWidth={1.75} />
+            </div>
+            <div className="ozx-cta-copy">
+              <p id="ozx-cta-title" className="ozx-cta-title">
+                Book a 30-minute Ozonex demo
+              </p>
+              <p className="ozx-cta-text">
+                See how Ozonex handles booking, approvals, policy and expenses for your team.
+              </p>
+            </div>
+            <a href={DEMO_HREF} className="ozx-cta-button">
+              Book a demo
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </a>
+          </aside>
 
-prose-headings:text-white
-prose-headings:font-medium
-
-prose-p:text-white/80
-prose-p:leading-[2]
-
-prose-h2:text-4xl
-prose-h2:mt-20
-
-prose-h3:text-2xl
-
-prose-strong:text-white
-
-prose-ul:text-white/80
-prose-li:marker:text-blue-400
-
-prose-blockquote:
-border-l-2
-border-blue-500
-pl-6
-"
-        >
-          <PortableText
-            value={blog?.content ?? []}
-            components={{
-              block: {
-                // Cap any H1 authored in Sanity content to H2, so the page
-                // never has more than one H1 (the actual page title above).
-                h1: ({ children }) => <h2 className="text-4xl mt-20">{children}</h2>,
-              },
-              types: {
-                table: ({ value }) => (
-                  <div className="overflow-x-auto my-10">
-                    <table
-                      className="
-                        w-full
-                        border
-                        border-white/10
-                      "
-                    >
-                      <tbody>
-                        {value?.rows?.map((row: any, i: number) => (
-                          <tr key={i}>
-                            {row?.cells?.map((cell: string, j: number) => (
-                              <td
-                                key={j}
-                                className="
-                                      p-4
-                                      border
-                                      border-white/10
-                                    "
-                              >
-                                {cell}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ),
-              },
-            }}
-          />
-          <aside className="mt-12 border-t border-black/10 pt-8" aria-label="Explore Ozonex">
-            <p className="text-xs uppercase tracking-[0.18em] opacity-60">See it in Ozonex</p>
-            <ul className="mt-4 space-y-3">
+          <nav className="ozx-related" aria-label="Explore Ozonex">
+            <p className="ozx-related-label">See it in Ozonex</p>
+            <ul>
               <li>
-                <a href="/product" className="underline underline-offset-4">
-                  How Ozonex handles booking, approvals, policy and expenses
-                </a>
+                <a href="/product">How Ozonex handles booking, approvals, policy and expenses</a>
               </li>
               <li>
-                <a href="/solutions" className="underline underline-offset-4">
-                  Ozonex for finance, HR and travel teams
-                </a>
-              </li>
-              <li>
-                <a href="/pricing" className="underline underline-offset-4">
-                  Book a 30-minute Ozonex demo
-                </a>
+                <a href="/solutions">Ozonex for finance, HR and travel teams</a>
               </li>
             </ul>
+          </nav>
+        </article>
+
+        {showToc && (
+          <aside className="ozx-toc-desktop" aria-label="In this article">
+            <div className="ozx-toc-sticky">
+              <p className="ozx-toc-title">In this article</p>
+              <TocList items={toc} activeId={activeId} />
+            </div>
           </aside>
-        </div>
+        )}
       </div>
     </div>
   );
+}
+
+// Same destination as the site's other "Book a demo" buttons.
+const DEMO_HREF = "/pricing#enquire";
+
+function articleComponents(ids: Map<string, string>): PortableTextComponents {
+  const idFor = (value: { _key?: string }) => (value?._key ? ids.get(value._key) : undefined);
+  return {
+    block: {
+      // Cap any H1 authored in Sanity content to H2, so the page
+      // never has more than one H1 (the actual page title above).
+      h1: ({ children, value }) => <h2 id={idFor(value)}>{children}</h2>,
+      h2: ({ children, value }) => <h2 id={idFor(value)}>{children}</h2>,
+      h3: ({ children, value }) => <h3 id={idFor(value)}>{children}</h3>,
+      blockquote: ({ children }) => <blockquote className="ozx-callout">{children}</blockquote>,
+    },
+    types: {
+      table: ({ value }) => {
+        const rows: string[][] = (value?.rows ?? []).map((r: any) => r?.cells ?? []);
+        if (!rows.length) return null;
+        // Every table in the dataset uses its first row as column labels.
+        const [head, ...body] = rows;
+        return (
+          <div className="ozx-table-wrap" role="region" aria-label="Table" tabIndex={0}>
+            <table className="ozx-table">
+              <thead>
+                <tr>
+                  {head.map((cell, j) => (
+                    <th key={j} scope="col">
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {body.map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      },
+      image: ({ value }) =>
+        value?.asset ? (
+          <figure className="ozx-figure">
+            <img
+              src={urlFor(value).width(1560).fit("max").url()}
+              alt={typeof value.alt === "string" ? value.alt : ""}
+              loading="lazy"
+            />
+          </figure>
+        ) : null,
+    },
+  };
+}
+
+function FaqSection({
+  segment,
+  components,
+}: {
+  segment: Extract<ContentSegment, { kind: "faq" }>;
+  components: PortableTextComponents;
+}) {
+  // Questions (H3) are rendered as the summary of a native <details> element: keyboard
+  // accessible (Tab, then Enter/Space) and the answers stay in the server-rendered HTML.
+  return (
+    <section className="ozx-faq">
+      <PortableText value={[segment.heading]} components={components} onMissingComponent={false} />
+      {segment.intro.length > 0 && (
+        <PortableText value={segment.intro} components={components} onMissingComponent={false} />
+      )}
+      {segment.items.length > 0 && (
+        <div className="ozx-faq-list">
+          {segment.items.map((item, i) => (
+            <details key={item.question._key ?? i} className="ozx-faq-item" open={i === 0}>
+              <summary>
+                <PortableText
+                  value={[item.question]}
+                  components={components}
+                  onMissingComponent={false}
+                />
+                <span className="ozx-faq-icon" aria-hidden="true" />
+              </summary>
+              <div className="ozx-faq-answer">
+                <PortableText
+                  value={item.answer}
+                  components={components}
+                  onMissingComponent={false}
+                />
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function TocList({ items, activeId }: { items: TocItem[]; activeId: string | null }) {
+  return (
+    <ol className="ozx-toc-list">
+      {items.map((item) => (
+        <li key={item.id}>
+          <a
+            href={`#${item.id}`}
+            aria-current={item.id === activeId ? "location" : undefined}
+            onClick={(e) => {
+              // Close the mobile panel after picking a section.
+              const details = (e.currentTarget as HTMLElement).closest("details");
+              if (details) details.open = false;
+            }}
+          >
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Highlights the section currently being read in the table of contents.
+function useActiveHeading(items: TocItem[]): string | null {
+  const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
+    const headings = items
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => !!el);
+    if (!headings.length) return;
+
+    const update = () => {
+      const offset = 140;
+      let current = headings[0].id;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top - offset <= 0) current = h.id;
+        else break;
+      }
+      setActive(current);
+    };
+
+    const observer = new IntersectionObserver(update, { rootMargin: "-120px 0px -60% 0px" });
+    headings.forEach((h) => observer.observe(h));
+    update();
+    return () => observer.disconnect();
+  }, [items]);
+
+  return active;
 }
 
 // Meta descriptions from the CMS can run to 240+ characters and get cut mid-sentence
