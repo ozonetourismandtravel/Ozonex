@@ -4,16 +4,14 @@ import { AE_ORIGIN, COM_ORIGIN } from "../lib/seo";
 import { BLOG_MARKET_FILTER, canonicalOriginForPost, currentMarket } from "../lib/market";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, Clock, Plane } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { ArrowRight, Clock, Plane } from "lucide-react";
 import {
-  buildToc,
   headingIds,
   readingMinutes,
   segmentContent,
   type ContentSegment,
   type PTBlock,
-  type TocItem,
 } from "../lib/blogContent";
 import { gsap } from "gsap";
 
@@ -159,14 +157,12 @@ function BlogPage() {
 
   const content: PTBlock[] = blog?.content ?? [];
   const ids = useMemo(() => headingIds(content), [content]);
-  const toc = useMemo(() => buildToc(content, ids), [content, ids]);
   const segments = useMemo(() => segmentContent(content), [content]);
   const components = useMemo(() => articleComponents(ids), [ids]);
   const minutes = useMemo(
     () => readingMinutes(content, blog?.title, blog?.excerpt),
     [content, blog?.title, blog?.excerpt],
   );
-  const activeId = useActiveHeading(toc);
 
   if (!blog) {
     return (
@@ -179,7 +175,6 @@ function BlogPage() {
     ? urlFor(blog.coverImage).width(1200).height(630).fit("crop").url()
     : DEFAULT_OG_IMAGE;
   const articleSchema = buildArticleSchema(blog, canonicalUrl, ogImage);
-  const showToc = toc.length >= 2;
 
   return (
     <div className="ozx-blog min-h-screen text-white">
@@ -188,7 +183,20 @@ function BlogPage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }}
       />
 
-      <div className={`ozx-blog-grid${showToc ? "" : " ozx-blog-grid--single"}`}>
+      <div className="relative">
+        {blog.coverImage && (
+          <img
+            src={urlFor(blog.coverImage).width(1800).url()}
+            alt={blog.title}
+            fetchPriority="high"
+            className="w-full h-[40vh] md:h-[65vh] object-cover rounded-b-[40px]"
+          />
+        )}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081325]" />
+      </div>
+
+      <div className="ozx-blog-grid">
         <article className="ozx-article">
           <header className="ozx-article-header">
             <span className="ozx-eyebrow">Insights</span>
@@ -198,27 +206,7 @@ function BlogPage() {
               <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>{minutes} min read</span>
             </p>
-            {blog.coverImage && (
-              <img
-                src={urlFor(blog.coverImage).width(1560).fit("max").url()}
-                alt={blog.title}
-                width={1560}
-                height={878}
-                fetchPriority="high"
-                className="ozx-cover"
-              />
-            )}
           </header>
-
-          {showToc && (
-            <details className="ozx-toc-mobile">
-              <summary>
-                <span>In this article</span>
-                <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
-              </summary>
-              <TocList items={toc} activeId={activeId} />
-            </details>
-          )}
 
           <div className="ozx-prose">
             {segments.map((segment, i) =>
@@ -265,15 +253,6 @@ function BlogPage() {
             </ul>
           </nav>
         </article>
-
-        {showToc && (
-          <aside className="ozx-toc-desktop" aria-label="In this article">
-            <div className="ozx-toc-sticky">
-              <p className="ozx-toc-title">In this article</p>
-              <TocList items={toc} activeId={activeId} />
-            </div>
-          </aside>
-        )}
       </div>
     </div>
   );
@@ -378,58 +357,6 @@ function FaqSection({
       )}
     </section>
   );
-}
-
-function TocList({ items, activeId }: { items: TocItem[]; activeId: string | null }) {
-  return (
-    <ol className="ozx-toc-list">
-      {items.map((item) => (
-        <li key={item.id}>
-          <a
-            href={`#${item.id}`}
-            aria-current={item.id === activeId ? "location" : undefined}
-            onClick={(e) => {
-              // Close the mobile panel after picking a section.
-              const details = (e.currentTarget as HTMLElement).closest("details");
-              if (details) details.open = false;
-            }}
-          >
-            {item.text}
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-// Highlights the section currently being read in the table of contents.
-function useActiveHeading(items: TocItem[]): string | null {
-  const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
-    const headings = items
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => !!el);
-    if (!headings.length) return;
-
-    const update = () => {
-      const offset = 140;
-      let current = headings[0].id;
-      for (const h of headings) {
-        if (h.getBoundingClientRect().top - offset <= 0) current = h.id;
-        else break;
-      }
-      setActive(current);
-    };
-
-    const observer = new IntersectionObserver(update, { rootMargin: "-120px 0px -60% 0px" });
-    headings.forEach((h) => observer.observe(h));
-    update();
-    return () => observer.disconnect();
-  }, [items]);
-
-  return active;
 }
 
 // Meta descriptions from the CMS can run to 240+ characters and get cut mid-sentence
