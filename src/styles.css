@@ -486,3 +486,513 @@
 @media (max-width: 480px) {
   /* intentionally empty — let component styles handle their own padding */
 }
+
+/* ═══════════════════════════════════════
+   BLOG ARTICLE (src/routes/blogs.$slug.tsx)
+   Plain CSS: the project has no Tailwind typography plugin, so `prose-*`
+   classes never applied to article content.
+   ═══════════════════════════════════════ */
+.ozx-blog {
+  --ozx-bg: #111827;
+  --ozx-surface: rgba(255, 255, 255, 0.04);
+  --ozx-surface-strong: rgba(59, 130, 246, 0.1);
+  --ozx-line: rgba(255, 255, 255, 0.1);
+  --ozx-text: rgba(255, 255, 255, 0.84);
+  --ozx-muted: rgba(255, 255, 255, 0.62);
+  --ozx-accent: #60a5fa;
+  --ozx-blue: var(--brand-blue);
+  background: var(--ozx-bg);
+  font-family: "Poppins", system-ui, sans-serif;
+}
+
+.ozx-blog-grid {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 32px 20px 96px;
+}
+@media (min-width: 1024px) {
+  .ozx-blog-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 780px) 248px;
+    justify-content: center;
+    column-gap: 64px;
+    padding: 48px 32px 120px;
+  }
+  .ozx-blog-grid--single {
+    grid-template-columns: minmax(0, 780px);
+  }
+}
+
+.ozx-article {
+  min-width: 0;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* ----- Header ----- */
+.ozx-eyebrow {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--ozx-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ozx-title {
+  margin: 16px 0 0;
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+.ozx-dek {
+  margin: 18px 0 0;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--ozx-muted);
+}
+.ozx-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--ozx-muted);
+}
+.ozx-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-top: 28px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ----- Body copy ----- */
+.ozx-prose {
+  margin-top: 40px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ozx-text);
+}
+@media (min-width: 768px) {
+  .ozx-prose {
+    font-size: 18px;
+  }
+}
+.ozx-prose > :first-child {
+  margin-top: 0;
+}
+.ozx-prose p {
+  margin: 0 0 1.25em;
+}
+.ozx-prose h2,
+.ozx-prose h3 {
+  color: #fff;
+  font-weight: 600;
+  scroll-margin-top: 112px;
+  text-wrap: balance;
+}
+.ozx-prose h2 {
+  margin: 2.4em 0 0.75em;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.ozx-prose h3 {
+  margin: 1.9em 0 0.6em;
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+  line-height: 1.35;
+}
+.ozx-prose h2 + h3 {
+  margin-top: 1em;
+}
+.ozx-prose strong {
+  color: #fff;
+  font-weight: 600;
+}
+.ozx-prose h2 strong,
+.ozx-prose h3 strong {
+  font-weight: inherit;
+}
+.ozx-prose a {
+  color: var(--ozx-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.ozx-prose a:hover {
+  color: #93c5fd;
+}
+.ozx-prose ul,
+.ozx-prose ol {
+  margin: 0 0 1.5em;
+  padding-left: 1.4em;
+}
+.ozx-prose ul {
+  list-style: disc;
+}
+.ozx-prose ol {
+  list-style: decimal;
+}
+.ozx-prose li {
+  margin: 0.45em 0;
+  padding-left: 0.3em;
+}
+.ozx-prose li::marker {
+  color: var(--ozx-accent);
+}
+.ozx-prose li > ul,
+.ozx-prose li > ol {
+  margin: 0.4em 0 0.4em;
+}
+
+/* Blue accent only for real blockquotes / callouts */
+.ozx-callout {
+  margin: 2em 0;
+  padding: 18px 22px;
+  border-left: 3px solid var(--ozx-blue);
+  border-radius: 0 12px 12px 0;
+  background: var(--ozx-surface-strong);
+  color: #fff;
+}
+.ozx-callout > :last-child {
+  margin-bottom: 0;
+}
+
+.ozx-figure {
+  margin: 2em 0;
+}
+.ozx-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* ----- Tables (scroll sideways on small screens) ----- */
+.ozx-table-wrap {
+  margin: 2em 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--ozx-line);
+  border-radius: 12px;
+}
+.ozx-table-wrap:focus-visible {
+  outline: 2px solid var(--ozx-accent);
+  outline-offset: 2px;
+}
+.ozx-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ozx-table th,
+.ozx-table td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ozx-line);
+}
+.ozx-table th {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ozx-table tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+.ozx-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ----- FAQ ----- */
+.ozx-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0.5em 0 1.5em;
+}
+.ozx-faq-item {
+  border: 1px solid var(--ozx-line);
+  border-radius: 12px;
+  background: var(--ozx-surface);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.ozx-faq-item[open] {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+.ozx-faq-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 12px;
+}
+.ozx-faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.ozx-faq-item > summary:focus-visible {
+  outline: 2px solid var(--ozx-accent);
+  outline-offset: 2px;
+}
+.ozx-prose .ozx-faq-item > summary h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.ozx-faq-icon {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.ozx-faq-icon::before,
+.ozx-faq-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease;
+}
+.ozx-faq-icon::after {
+  transform: rotate(90deg);
+}
+.ozx-faq-item[open] .ozx-faq-icon::after {
+  transform: rotate(0deg);
+}
+.ozx-faq-answer {
+  padding: 0 20px 4px;
+  font-size: 0.94em;
+}
+.ozx-faq-answer > :first-child {
+  margin-top: 0;
+}
+
+/* ----- Demo CTA ----- */
+.ozx-cta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 56px;
+  padding: 24px;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 100% 100%, rgba(37, 99, 235, 0.28), transparent 55%),
+    rgba(255, 255, 255, 0.04);
+}
+.ozx-cta-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(96, 165, 250, 0.16);
+  color: #fff;
+}
+.ozx-cta-copy {
+  flex: 1;
+  min-width: 0;
+}
+.ozx-cta-title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #fff;
+}
+.ozx-cta-text {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ozx-muted);
+}
+.ozx-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--ozx-blue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.ozx-cta-button:hover {
+  background: var(--brand-blue-hover);
+}
+.ozx-cta-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .ozx-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ozx-cta-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.ozx-related {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--ozx-line);
+}
+.ozx-related-label {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ozx-muted);
+}
+.ozx-related ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ozx-related a {
+  color: var(--ozx-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+}
+.ozx-related a:hover {
+  color: #fff;
+  text-decoration-color: var(--ozx-accent);
+}
+
+/* ----- "In this article" ----- */
+.ozx-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ozx-toc-list a {
+  display: block;
+  padding: 7px 0 7px 16px;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ozx-muted);
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.ozx-toc-list a:hover {
+  color: #fff;
+}
+.ozx-toc-list a[aria-current] {
+  color: #fff;
+  font-weight: 500;
+  border-left-color: var(--ozx-accent);
+}
+.ozx-toc-list a:focus-visible {
+  outline: 2px solid var(--ozx-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ozx-toc-desktop {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .ozx-toc-desktop {
+    display: block;
+  }
+  .ozx-toc-sticky {
+    position: sticky;
+    top: 112px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    padding-bottom: 16px;
+  }
+  .ozx-toc-desktop .ozx-toc-list {
+    border-left: 2px solid var(--ozx-line);
+  }
+  .ozx-toc-mobile {
+    display: none;
+  }
+}
+.ozx-toc-title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.ozx-toc-mobile {
+  margin-top: 24px;
+  border: 1px solid var(--ozx-line);
+  border-radius: 12px;
+  background: var(--ozx-surface);
+}
+.ozx-toc-mobile > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 12px;
+}
+.ozx-toc-mobile > summary::-webkit-details-marker {
+  display: none;
+}
+.ozx-toc-mobile > summary:focus-visible {
+  outline: 2px solid var(--ozx-accent);
+  outline-offset: 2px;
+}
+.ozx-toc-mobile > summary svg {
+  transition: transform 0.2s ease;
+}
+.ozx-toc-mobile[open] > summary svg {
+  transform: rotate(180deg);
+}
+.ozx-toc-mobile .ozx-toc-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 0 16px 14px;
+  border-left: 2px solid var(--ozx-line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.ozx-blog) {
+    scroll-behavior: smooth;
+  }
+}
