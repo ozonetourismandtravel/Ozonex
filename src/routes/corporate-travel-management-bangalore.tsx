@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/JsonLd";
 import { createFileRoute } from "@tanstack/react-router";
 import { CityPage, type CityData } from "@/components/CityPage";
 import hero from "@/assets/city-bangalore-hero.jpg";
@@ -216,13 +217,6 @@ export const Route = createFileRoute("/corporate-travel-management-bangalore")({
       },
     ],
 
-    scripts: [
-      {
-        type: "application/ld+json",
-
-        children: JSON.stringify(schema),
-      },
-    ],
   }),
 
   component: () => (
@@ -503,6 +497,7 @@ export const Route = createFileRoute("/corporate-travel-management-bangalore")({
         }
       `}</style>
 
+      <JsonLd data={schema} />
       <CityPage data={data} />
     </>
   ),

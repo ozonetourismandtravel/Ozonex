@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/JsonLd";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
@@ -60,7 +61,6 @@ export const Route = createFileRoute("/mice-events")({
       { property: "og:url", content: "/mice-events" },
     ],
     links: [{ rel: "canonical", href: "https://ozonextravel.com/mice-events" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(schema) }],
   }),
   component: MicePage,
 });
@@ -168,6 +168,7 @@ function MicePage() {
 
   return (
     <div style={{ background: "var(--cream)" }}>
+      <JsonLd data={schema} />
       <Nav />
       <ScrollLineV />
       <Hero />
