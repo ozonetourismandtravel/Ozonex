@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { siteUrl } from "@/lib/seo";
+import { siteUrl, SOCIAL_PROFILES } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { WhatIsCtmFaq, whatIsCtmFaqSchema } from "@/components/WhatIsCtmFaq";
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -22,6 +24,40 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://ozonextravel.com/#organization",
+      name: "Ozonex",
+      alternateName: "Ozonex Travel",
+      url: "https://ozonextravel.com/",
+      description:
+        "Corporate travel management platform for booking, approvals, travel policy, expenses and reporting.",
+      parentOrganization: { "@type": "Organization", name: "Ozone Tourism and Travel" },
+      areaServed: ["IN", "AE"],
+      sameAs: SOCIAL_PROFILES.map((p) => p.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ozonextravel.com/#website",
+      name: "Ozonex",
+      url: "https://ozonextravel.com/",
+      publisher: { "@id": "https://ozonextravel.com/#organization" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Ozonex",
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory: "Corporate travel management software",
+      operatingSystem: "Web",
+      url: "https://ozonextravel.com/product",
+      publisher: { "@id": "https://ozonextravel.com/#organization" },
+    },
+  ],
+};
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -40,43 +76,6 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: siteUrl("/") },
     ],
     links: [{ rel: "canonical", href: siteUrl("/") }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              "@id": "https://ozonextravel.com/#organization",
-              name: "Ozonex",
-              alternateName: "Ozonex Travel",
-              url: "https://ozonextravel.com/",
-              description:
-                "Corporate travel management platform for booking, approvals, travel policy, expenses and reporting.",
-              parentOrganization: { "@type": "Organization", name: "Ozone Tourism and Travel" },
-              areaServed: ["IN", "AE"],
-            },
-            {
-              "@type": "WebSite",
-              "@id": "https://ozonextravel.com/#website",
-              name: "Ozonex",
-              url: "https://ozonextravel.com/",
-              publisher: { "@id": "https://ozonextravel.com/#organization" },
-            },
-            {
-              "@type": "SoftwareApplication",
-              name: "Ozonex",
-              applicationCategory: "BusinessApplication",
-              applicationSubCategory: "Corporate travel management software",
-              operatingSystem: "Web",
-              url: "https://ozonextravel.com/product",
-              publisher: { "@id": "https://ozonextravel.com/#organization" },
-            },
-          ],
-        }),
-      },
-    ],
   }),
   component: Index,
 });
@@ -133,6 +132,8 @@ function Index() {
   return (
     // ✅ JSX return is here, OUTSIDE useEffect
     <main className="relative">
+      <JsonLd data={homeSchema} />
+      <JsonLd data={whatIsCtmFaqSchema} />
       <Nav />
       <ScrollLineV />
       <Hero />
@@ -146,6 +147,7 @@ function Index() {
       <WhoSection />
       <VideoShowcase />
       <PricingTeaser />
+      <WhatIsCtmFaq />
 
       <GlobalCTA />
       <Footer />
