@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/JsonLd";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
@@ -46,7 +47,6 @@ export const Route = createFileRoute("/solutions")({
       { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: "https://ozonextravel.com/solutions" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(schema) }],
   }),
   component: SolutionsPage,
 });
@@ -230,6 +230,7 @@ function SolutionsPage() {
 
   return (
     <main ref={root} className="relative">
+      <JsonLd data={schema} />
       <Nav />
       <ScrollLineV />
 
