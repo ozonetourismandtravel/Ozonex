@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Nav } from "@/components/Nav";
 import { ScrollLineV } from "@/components/ScrollLineV";
 import { Footer } from "@/components/Sections";
+import { JsonLd } from "@/components/JsonLd";
+import { WHAT_IS_CTM_QUESTION, WHAT_IS_CTM_ANSWER } from "@/components/WhatIsCtmFaq";
 import { TornEdge } from "@/components/TornEdge";
 import { ProductFeatureModules } from "@/components/ProductFeatureModules";
 import { LogoStrip } from "@/components/MarketingSections";
@@ -50,21 +52,6 @@ export const Route = createFileRoute("/product")({
       { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: "https://ozonextravel.com/product" }],
-    scripts: [
-      { type: "application/ld+json", children: JSON.stringify(schema) },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map(([q, a]) => ({
-            "@type": "Question",
-            name: String(q),
-            acceptedAnswer: { "@type": "Answer", text: String(a) },
-          })),
-        }),
-      },
-    ],
   }),
   component: ProductPage,
 });
@@ -151,6 +138,7 @@ const modules = [
 ];
 
 const faqs: [string, string][] = [
+  [WHAT_IS_CTM_QUESTION, WHAT_IS_CTM_ANSWER],
   [
     "How long does Ozonex take to implement?",
     "Most enterprises are fully live within 3–6 weeks. Implementation includes SSO setup, HR data sync, travel policy configuration, and a full admin training session. Our implementation team manages the entire process with a dedicated project lead.",
@@ -176,6 +164,16 @@ const faqs: [string, string][] = [
     "The HR view provides real-time traveller location data, live flight status, and automated welfare check alerts for travel to high-risk regions. Emergency rebooking can be initiated directly from the HR console.",
   ],
 ];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(([q, a]) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
 
 const integrations = [
   "SAP",
@@ -404,6 +402,8 @@ function ProductPage() {
 
   return (
     <main className="relative">
+      <JsonLd data={schema} />
+      <JsonLd data={faqSchema} />
       <Nav />
       <ScrollLineV />
 
