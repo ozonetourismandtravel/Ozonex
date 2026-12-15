@@ -6,6 +6,7 @@ import hr from "@/assets/who-hr.jpg";
 import exec from "@/assets/who-exec.jpg";
 import cta from "@/assets/cta-skyline.jpg";
 import { CONTACT } from "@/config/contact";
+import { SOCIAL_PROFILES } from "@/lib/seo";
 import demoVideo from "@/assets/ozonex-demo.mp4";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -759,6 +760,14 @@ export function Footer() {
 
             <div className="footer-cert">IATA Accredited · Est. 2014</div>
 
+            <nav className="footer-social" aria-label="Ozonex on social media">
+              {SOCIAL_PROFILES.map((p) => (
+                <a key={p.href} href={p.href} className="footer-link" target="_blank" rel="noopener">
+                  {p.label}
+                </a>
+              ))}
+            </nav>
+
             {!isUaeSite && (
               <iframe
                 id="Iframe1"
@@ -894,6 +903,13 @@ export function Footer() {
           line-height: 1.8;
           max-width: 260px;
           margin-bottom: 24px;
+        }
+
+        .footer-social {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px 16px;
+          margin-top: 16px;
         }
 
         .footer-cert {
