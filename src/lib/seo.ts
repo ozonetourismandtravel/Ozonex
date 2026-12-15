@@ -12,6 +12,15 @@ export const AE_ORIGIN = "https://ozonextravel.ae";
 // Google Tag Manager container for ozonextravel.ae
 export const AE_GTM_ID = "GTM-MVBFJJCH";
 
+// Official brand profiles: Organization sameAs and the footer's social links.
+export const SOCIAL_PROFILES = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/103752306/" },
+  { label: "X (UAE)", href: "https://x.com/ozonedxb" },
+  { label: "X (India)", href: "https://x.com/Ozonetourism_14" },
+  { label: "YouTube (UAE)", href: "https://www.youtube.com/@OzoneTourismAndTravelLLC" },
+  { label: "YouTube (India)", href: "https://www.youtube.com/@ozonetourism" },
+] as const;
+
 // Google Analytics 4 (Google tag) for ozonextravel.com
 export const COM_GA4_ID = "G-70VQN43JLV";
 
