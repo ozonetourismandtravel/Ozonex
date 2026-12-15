@@ -96,12 +96,53 @@ function isIndiaOnlyPath(pathname: string): boolean {
   return (INDIA_ONLY_PATHS as readonly string[]).includes(pathname);
 }
 
+// AI crawler policy (decided 11 Dec 2026): search and answer bots are allowed;
+// AI-training crawlers are blocked, except Google-Extended so Gemini can cite the site.
+// This list replaces Cloudflare's "Bot Preference Sync", which also blocked Google-Extended:
+// turn that setting off for both domains once this is live.
+const BLOCKED_TRAINING_BOTS = [
+  "Amazonbot",
+  "Applebot-Extended",
+  "Bytespider",
+  "CCBot",
+  "ClaudeBot",
+  "Diffbot",
+  "GPTBot",
+  "omgili",
+  "anthropic-ai",
+  "Claude-Web",
+  "cohere-ai",
+  "MistralAI-Training",
+  "meta-externalagent",
+  "GoogleOther",
+  "Baiduspider",
+  "PetalBot",
+  "AwarioSmartBot",
+  "AwarioRssBot",
+  "Google-CloudVertexBot",
+  "QualifiedBot",
+  "Cotoyogi",
+  "ICC-Crawler",
+  "atlassian-bot",
+  "FishBot",
+  "BorderxBot",
+  "NavuBot",
+  "SemrushBot-SWA",
+  "WARDBot",
+  "magpie-crawler",
+  "KimiBot",
+  "CitibotSiteCrawler",
+];
+
 function robotsTxt(origin: string): Response {
   const body = [
+    "# Content signals (https://contentsignals.org): search=yes, ai-train=no, use=reference",
     "User-agent: *",
+    "Content-Signal: search=yes,ai-train=no,use=reference",
     "Allow: /",
     "Disallow: /admin",
     "",
+    ...BLOCKED_TRAINING_BOTS.flatMap((bot) => [`User-agent: ${bot}`, "Disallow: /", ""]),
     `Sitemap: ${origin}/sitemap.xml`,
     "",
   ].join("\n");
