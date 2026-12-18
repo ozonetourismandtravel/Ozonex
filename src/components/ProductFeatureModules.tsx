@@ -704,7 +704,13 @@ function Module2() {
         >
           Most approval bottlenecks happen because the request reached the wrong person, at the
           wrong time, with the wrong context. Ozonex eliminates all three failure points
-          simultaneously.
+          simultaneously.{" "}
+          <a
+            href="/travel-approval-workflows"
+            style={{ color: "#fff", textDecoration: "underline" }}
+          >
+            See how approval workflows work
+          </a>
         </p>
       </div>
 
