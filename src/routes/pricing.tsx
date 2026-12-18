@@ -120,6 +120,31 @@ const demoTimezones = [
 
 type FormMode = "enquiry" | "demo";
 
+// ---- Analytics: demo / enquiry conversions ------------------------------
+// Fires the GA4 "generate_lead" event after /api/enquiry accepts the form.
+// .com loads gtag.js directly (COM_GA4_ID), so the event goes through gtag().
+// .ae loads GTM (AE_GTM_ID), so the event is pushed to the dataLayer, where a
+// GTM Custom Event trigger ("generate_lead") fires a GA4 event tag.
+// Analytics must never break the form, so errors are ignored.
+function trackLead(mode: FormMode): void {
+  if (typeof window === "undefined") return;
+  try {
+    const w = window as unknown as {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    };
+    const params = { form_type: mode === "demo" ? "book_demo" : "enquiry" };
+    if (getIsUaeSite()) {
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push({ event: "generate_lead", ...params });
+    } else if (typeof w.gtag === "function") {
+      w.gtag("event", "generate_lead", params);
+    }
+  } catch {
+    // ignore analytics errors
+  }
+}
+
 type FormState = {
   name: string;
   company: string;
@@ -318,6 +343,7 @@ function PricingPage() {
         throw new Error(data.error || "Could not send your enquiry. Please try again.");
       }
       setStatus("sent");
+      trackLead(mode);
     } catch (err) {
       setErrorMsg(
         err instanceof Error && err.message
