@@ -122,24 +122,18 @@ type FormMode = "enquiry" | "demo";
 
 // ---- Analytics: demo / enquiry conversions ------------------------------
 // Fires the GA4 "generate_lead" event after /api/enquiry accepts the form.
-// .com loads gtag.js directly (COM_GA4_ID), so the event goes through gtag().
-// .ae loads GTM (AE_GTM_ID), so the event is pushed to the dataLayer, where a
-// GTM Custom Event trigger ("generate_lead") fires a GA4 event tag.
+// Both domains define gtag(): .com loads gtag.js (COM_GA4_ID); .ae loads GTM
+// (AE_GTM_ID), whose Google tag for the UAE GA4 property also handles gtag()
+// event commands (checked in GA4 Realtime, 18 Dec 2026).
 // Analytics must never break the form, so errors are ignored.
 function trackLead(mode: FormMode): void {
   if (typeof window === "undefined") return;
   try {
-    const w = window as unknown as {
-      dataLayer?: unknown[];
-      gtag?: (...args: unknown[]) => void;
-    };
-    const params = { form_type: mode === "demo" ? "book_demo" : "enquiry" };
-    if (getIsUaeSite()) {
-      w.dataLayer = w.dataLayer || [];
-      w.dataLayer.push({ event: "generate_lead", ...params });
-    } else if (typeof w.gtag === "function") {
-      w.gtag("event", "generate_lead", params);
-    }
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+    if (typeof w.gtag !== "function") return;
+    w.gtag("event", "generate_lead", {
+      form_type: mode === "demo" ? "book_demo" : "enquiry",
+    });
   } catch {
     // ignore analytics errors
   }
