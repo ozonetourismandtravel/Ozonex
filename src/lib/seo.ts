@@ -67,9 +67,11 @@ export const STATIC_PATHS = [
   "/privacy",
 ] as const;
 
-// City landing pages are India-only content, so they are listed only in the .com sitemap.
+// India-only pages (city landing pages, India feature pages): listed only in the .com sitemap;
+// on .ae they canonicalise to .com.
 export const INDIA_ONLY_PATHS = [
   "/corporate-travel-management-bangalore",
   "/corporate-travel-management-chennai",
   "/corporate-travel-management-delhi",
+  "/travel-approval-workflows",
 ] as const;
