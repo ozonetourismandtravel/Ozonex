@@ -452,7 +452,7 @@ function ProductPage() {
               <span key={i} className="block">
                 {line.map((w, j) => (
                   <span key={j} className="hero-word inline-block mr-3">
-                    {w}
+                    {w}{" "}
                   </span>
                 ))}
               </span>
@@ -834,7 +834,7 @@ function ProductPage() {
               <span key={i} className="block">
                 {line.map((w, j) => (
                   <span key={j} className="pcta-word inline-block mr-3">
-                    {w}
+                    {w}{" "}
                   </span>
                 ))}
               </span>
