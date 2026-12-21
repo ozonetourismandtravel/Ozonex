@@ -71,8 +71,8 @@ export function WhatIsCtmFaq() {
 
         <p className="ctm-faq-text">
           <strong>Who uses it:</strong> HR and admin teams who manage policy and duty of care,
-          finance teams who own the travel budget, managers who approve trips, and employees who
-          travel.
+          finance teams who own the travel budget, managers who{" "}
+          <a href="/travel-approval-workflows">approve trips</a>, and employees who travel.
         </p>
         <p className="ctm-faq-text">
           <strong>How Ozonex does it:</strong> Ozonex brings booking, approvals, policy and expenses
