@@ -38,7 +38,7 @@ const siteConfig = {
     },
     phonePlaceholder: "+91 98765 43210",
     canonical: "https://ozonextravel.com/pricing",
-    title: "Get a Custom Quote | Ozonex",
+    title: "Corporate Travel Management Pricing & Cost | Ozonex",
   },
   ae: {
     contactEmail: "info@flyozone.travel",
@@ -52,7 +52,7 @@ const siteConfig = {
     },
     phonePlaceholder: "+971 56 455 7700",
     canonical: "https://ozonextravel.ae/pricing",
-    title: "Get a Custom Quote | Ozonex UAE",
+    title: "Corporate Travel Management Pricing UAE | Ozonex",
   },
 } as const satisfies Record<SiteRegion, unknown>;
 
@@ -167,7 +167,7 @@ export const Route = createFileRoute("/pricing")({
         {
           name: "description",
           content:
-            "Ozonex pricing is tailored to your organisation. Tell us about your travel programme and we'll build a plan for your team size, policies and budget.",
+            "How much does corporate travel management cost? Ozonex pricing is built around your team size, travel policy and budget. Get a custom quote.",
         },
         { property: "og:title", content: site.title },
         { property: "og:type", content: "website" },
@@ -408,7 +408,7 @@ function PricingPage() {
             <span key={i} className="block">
               {line.map((w, j) => (
                 <span key={j} className="hero-word inline-block mr-3">
-                  {w}
+                  {w}{" "}
                 </span>
               ))}
             </span>
