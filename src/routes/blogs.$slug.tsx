@@ -102,8 +102,10 @@ export const Route = createFileRoute("/blogs/$slug")({
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
 
-    const title = loaderData.seo?.metaTitle || loaderData.title;
-    const description = loaderData.seo?.metaDescription || loaderData.excerpt;
+    const override = SEO_OVERRIDES[params.slug];
+    const title = override?.title || loaderData.seo?.metaTitle || loaderData.title;
+    const description =
+      override?.description || loaderData.seo?.metaDescription || loaderData.excerpt;
     const canonicalUrl = postCanonicalUrl(loaderData, params.slug);
 
     const ogImage = loaderData.coverImage
@@ -358,6 +360,30 @@ function FaqSection({
     </section>
   );
 }
+
+// Search-title overrides for posts that get impressions but no clicks (Search Console, Dec 2026).
+// They take priority over the CMS SEO fields. Titles from the "Blog Title Fixes" sheet tab;
+// remove an entry once the same title is set in Sanity.
+const SEO_OVERRIDES: Record<string, { title?: string; description?: string }> = {
+  "how-much-does-corporate-travel-management-cost-in-india-an-ai-pricing-guide-updated-july-2026": {
+    title: "Corporate Travel Management Cost in India: Pricing Guide",
+    description:
+      "What does corporate travel management cost in India? Compare transaction, retainer and per-employee pricing, hidden costs and what to budget for.",
+  },
+  "best-navan-alternatives-for-indian-companies-2025-honest-review": {
+    title: "Best Navan & TravelPerk Alternatives for Indian Companies",
+    description:
+      "Looking for Navan or TravelPerk alternatives in India? Compare 5 options on GST support, pricing and local service, with picks for SMEs and enterprises.",
+  },
+  "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies": {
+    title: "Navan vs myBiz vs Ozonex: Best Corporate Travel Platform?",
+  },
+  "corporate-travel-management-roi-how-indian-companies-calculate-the-real-cost": {
+    title: "Corporate Travel Management ROI: The Real Cost in India",
+    description:
+      "What does unmanaged business travel really cost? Use this ROI framework to work out hidden costs, GST input credit and admin time for your CFO.",
+  },
+};
 
 // Meta descriptions from the CMS can run to 240+ characters and get cut mid-sentence
 // in search results. Keep them under ~155 characters, ending on a full sentence when possible.
