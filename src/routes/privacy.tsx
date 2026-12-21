@@ -103,7 +103,7 @@ function PrivacyPage() {
           {[["Privacy", "Policy"]].map((line, i) => (
             <span key={i} className="block">
               {line.map((w, j) => (
-                <span key={j} className="hero-word inline-block mr-3">{w}</span>
+                <span key={j} className="hero-word inline-block mr-3">{w}{" "}</span>
               ))}
             </span>
           ))}
