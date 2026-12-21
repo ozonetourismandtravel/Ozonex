@@ -228,7 +228,7 @@ function AboutPage() {
             <span key={i} className="block">
               {line.map((w, j) => (
                 <span key={j} className="hero-word inline-block">
-                  {w}
+                  {w}{" "}
                 </span>
               ))}
             </span>
@@ -386,7 +386,7 @@ function AboutPage() {
             <span key={i} className="block">
               {line.map((w, j) => (
                 <span key={j} className="cta-word inline-block">
-                  {w}
+                  {w}{" "}
                 </span>
               ))}
             </span>

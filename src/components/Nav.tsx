@@ -264,10 +264,15 @@ export function Nav() {
                           }}
                         >
                           {productLinks.map((p) => (
-                            <button
+                            <a
                               key={p.href}
-                              onClick={() => navigate(p.href)}
+                              href={p.href}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigate(p.href);
+                              }}
                               style={{
+                                textDecoration: "none",
                                 display: "flex",
                                 width: "100%",
                                 alignItems: "center",
@@ -289,7 +294,7 @@ export function Nav() {
                               }
                             >
                               {p.label}
-                            </button>
+                            </a>
                           ))}
                         </div>
                       )}
@@ -298,10 +303,16 @@ export function Nav() {
                 }
 
                 return (
-                  <button
+                  <a
                     key={item.href}
-                    onClick={() => navigate(item.href)}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate(item.href);
+                    }}
                     style={{
+                      textDecoration: "none",
+                      display: "inline-block",
                       background: "transparent",
                       border: 0,
                       cursor: "pointer",
@@ -312,7 +323,7 @@ export function Nav() {
                     }}
                   >
                     {item.label}
-                  </button>
+                  </a>
                 );
               })}
             </div>
@@ -466,10 +477,15 @@ export function Nav() {
                       }}
                     >
                       {productLinks.map((p) => (
-                        <button
+                        <a
                           key={p.href}
-                          onClick={() => navigate(p.href)}
+                          href={p.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigate(p.href);
+                          }}
                           style={{
+                            textDecoration: "none",
                             background: "transparent",
                             border: 0,
                             color: "rgba(255,255,255,.75)",
@@ -480,7 +496,7 @@ export function Nav() {
                           }}
                         >
                           {p.label}
-                        </button>
+                        </a>
                       ))}
                     </div>
                   )}
@@ -489,10 +505,16 @@ export function Nav() {
             }
 
             return (
-              <button
+              <a
                 key={item.href}
-                onClick={() => navigate(item.href)}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(item.href);
+                }}
                 style={{
+                  textDecoration: "none",
+                  display: "block",
                   background: "transparent",
                   border: 0,
                   color: "#fff",
@@ -504,7 +526,7 @@ export function Nav() {
                 }}
               >
                 {item.label}
-              </button>
+              </a>
             );
           })}
 

@@ -193,7 +193,7 @@ export const Route = createFileRoute("/corporate-travel-management-chennai")({
         name: "description",
 
         content:
-          "Ozonex delivers enterprise corporate travel management for Chennai-based companies.",
+          "Corporate travel management for Chennai companies: bookings, approvals, travel policy and expense tracking on one platform. Book a free Ozonex demo.",
       },
 
       {

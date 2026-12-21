@@ -191,7 +191,8 @@ export const Route = createFileRoute("/corporate-travel-management-delhi")({
       {
         name: "description",
 
-        content: "Ozonex delivers enterprise travel management for Delhi NCR corporates.",
+        content:
+          "Corporate travel management for Delhi NCR companies: bookings, approvals, travel policy and expense tracking on one platform. Book a free Ozonex demo.",
       },
 
       {

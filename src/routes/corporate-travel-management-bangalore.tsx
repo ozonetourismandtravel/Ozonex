@@ -187,7 +187,7 @@ export const Route = createFileRoute("/corporate-travel-management-bangalore")({
         name: "description",
 
         content:
-          "Ozonex powers corporate travel management for Bangalore tech enterprises and startups.",
+          "Corporate travel management for Bangalore startups and tech companies: bookings, approvals, travel policy and expenses in one place. Book a free Ozonex demo.",
       },
 
       {

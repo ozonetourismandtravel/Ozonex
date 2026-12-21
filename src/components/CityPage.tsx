@@ -126,7 +126,7 @@ function WordsH1({
                 </span>
               </span>
             ),
-          )}
+          )}{" "}
         </span>
       ))}
     </h1>
@@ -469,7 +469,7 @@ export function CityPage({ data }: { data: CityData }) {
             >
               {data.why.h2Lines.map((l, i) => (
                 <span key={i} className="block">
-                  {l}
+                  {l}{" "}
                 </span>
               ))}
             </h2>
@@ -592,7 +592,7 @@ export function CityPage({ data }: { data: CityData }) {
             >
               {data.industries.h2Lines.map((l, i) => (
                 <span key={i} className="block">
-                  {l}
+                  {l}{" "}
                 </span>
               ))}
             </h2>
@@ -665,7 +665,7 @@ export function CityPage({ data }: { data: CityData }) {
             >
               {data.how.h2Lines.map((l, i) => (
                 <span key={i} className="block">
-                  {l}
+                  {l}{" "}
                 </span>
               ))}
             </h2>
@@ -838,7 +838,7 @@ export function CityPage({ data }: { data: CityData }) {
           >
             {data.cta.h2Lines.map((l, i) => (
               <span key={i} className="block">
-                {l}
+                {l}{" "}
               </span>
             ))}
           </h2>
