@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { siteUrl, SOCIAL_PROFILES } from "@/lib/seo";
+import { siteUrl, SOCIAL_PROFILES, DIRECTORY_PROFILES } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { WhatIsCtmFaq, whatIsCtmFaqSchema } from "@/components/WhatIsCtmFaq";
 import { useEffect } from "react";
@@ -37,7 +37,7 @@ const homeSchema = {
         "Corporate travel management platform for booking, approvals, travel policy, expenses and reporting.",
       parentOrganization: { "@type": "Organization", name: "Ozone Tourism and Travel" },
       areaServed: ["IN", "AE"],
-      sameAs: SOCIAL_PROFILES.map((p) => p.href),
+      sameAs: [...SOCIAL_PROFILES, ...DIRECTORY_PROFILES].map((p) => p.href),
     },
     {
       "@type": "WebSite",
