@@ -291,7 +291,7 @@ function SolutionsPage() {
                 <span key={i} className="block">
                   {line.map((w, j) => (
                     <span key={j} className="sh-word inline-block mr-2 md:mr-3">
-                      {w}
+                      {w}{" "}
                     </span>
                   ))}
                 </span>
@@ -1370,7 +1370,7 @@ function SolutionsPage() {
               <span key={i} className="block">
                 {line.map((w, j) => (
                   <span key={j} className="scta-word inline-block mr-2 md:mr-3">
-                    {w}
+                    {w}{" "}
                   </span>
                 ))}
               </span>
