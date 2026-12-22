@@ -137,6 +137,13 @@ export const Route = createFileRoute("/blogs/$slug")({
   component: BlogPage,
 });
 
+// Posts on travel expenses that link to the India expense software guide (.com only).
+const EXPENSE_GUIDE_POSTS = new Set([
+  "corporate-travel-expense-policy-india-rules-for-flights-hotels-meals-and-local-transport",
+  "how-to-manage-employee-business-travel-expenses-in-india",
+  "virtual-corporate-cards-for-business-travel-india-a-complete-guide-for-modern-finance-teams",
+]);
+
 function BlogPage() {
   useEffect(() => {
     gsap.fromTo(
@@ -246,6 +253,13 @@ function BlogPage() {
           <nav className="ozx-related" aria-label="Explore Ozonex">
             <p className="ozx-related-label">See it in Ozonex</p>
             <ul>
+              {EXPENSE_GUIDE_POSTS.has(slug) && (
+                <li data-india-only="true">
+                  <a data-india-only="true" href="/blogs/travel-expense-management-software-india">
+                    Guide: travel expense management software in India
+                  </a>
+                </li>
+              )}
               <li>
                 <a href="/product">How Ozonex handles booking, approvals, policy and expenses</a>
               </li>
