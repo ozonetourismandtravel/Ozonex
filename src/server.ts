@@ -92,6 +92,19 @@ function sanityBlogSlugsUrl(market: Market): string {
   );
 }
 
+// Older posts that replace their "updated July 2026" versions (approved D13, 1 Dec 2026).
+// The newer URLs 301 to these and are left out of the sitemap.
+const MERGED_BLOG_SLUGS: Record<string, string> = {
+  "what-is-corporate-travel-management-a-complete-india-guide-updated-july-2026":
+    "what-is-corporate-travel-management-a-complete-india-guide",
+  "how-to-manage-employee-business-travel-expenses-in-india-the-complete-guide-updated-july-2026":
+    "how-to-manage-employee-business-travel-expenses-in-india",
+  "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies-updated-july-2026":
+    "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies",
+  "how-to-save-30-on-corporate-travel-in-india-12-proven-strategies-updated-july-2026":
+    "how-to-save-30-on-corporate-travel-in-india-12-proven-strategies",
+};
+
 function isIndiaOnlyPath(pathname: string): boolean {
   return (INDIA_ONLY_PATHS as readonly string[]).includes(pathname);
 }
@@ -175,7 +188,7 @@ async function sitemapXml(origin: string, uae: boolean): Promise<Response> {
     if (res.ok) {
       const data = (await res.json()) as { result?: { slug?: string; updated?: string }[] };
       for (const post of data.result ?? []) {
-        if (!post.slug) continue;
+        if (!post.slug || MERGED_BLOG_SLUGS[post.slug]) continue;
         entries.push({
           loc: `${origin}/blogs/${encodeURIComponent(post.slug)}`,
           lastmod: post.updated ? post.updated.slice(0, 10) : undefined,
@@ -325,6 +338,13 @@ export default {
       }
 
       const origin = originForHost(host);
+      const mergedSlug =
+        MERGED_BLOG_SLUGS[url.pathname.replace(/^\/blogs\//, "").replace(/\/$/, "")];
+      if (mergedSlug && url.pathname.startsWith("/blogs/")) {
+        url.pathname = `/blogs/${mergedSlug}`;
+        return Response.redirect(url.toString(), 301);
+      }
+
       if (url.pathname === "/robots.txt") return robotsTxt(origin);
       if (url.pathname === "/sitemap.xml") return await sitemapXml(origin, isUaeHost(host));
       if (url.pathname === ENQUIRY_PATH) return await handleEnquiry(request, env);
