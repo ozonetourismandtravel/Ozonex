@@ -28,6 +28,7 @@ const panels = [
     n: "02",
     title: "Approval Workflows",
     img: approval,
+    link: { href: "/travel-approval-workflows", label: "See how approval workflows work" },
     items: [
       ["Multi-level chains", "Configure managers, finance, and HR sign-off per cost center."],
       ["Conditional logic", "Auto-route approvals based on amount, destination, or traveler."],
@@ -203,6 +204,15 @@ function DesktopHorizontalScroll() {
                     </div>
                   ))}
                 </div>
+                {p.link && (
+                  <a
+                    href={p.link.href}
+                    className="inline-block mt-10"
+                    style={{ fontSize: 14, fontWeight: 600, color: "#2563EB", textDecoration: "underline" }}
+                  >
+                    {p.link.label} →
+                  </a>
+                )}
               </div>
               <div className="col-span-5 flex items-center justify-end">
                 <img
@@ -275,6 +285,21 @@ function MobileFeatureStack() {
               </div>
             ))}
           </div>
+          {panels[active].link && (
+            <a
+              href={panels[active].link.href}
+              style={{
+                display: "inline-block",
+                marginTop: 24,
+                fontSize: 14,
+                fontWeight: 600,
+                color: "#2563EB",
+                textDecoration: "underline",
+              }}
+            >
+              {panels[active].link.label} →
+            </a>
+          )}
         </div>
       </div>
 

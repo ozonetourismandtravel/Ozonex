@@ -740,7 +740,13 @@ function SolutionsPage() {
               Finance teams lose hours every month to travel expense reconciliation — chasing
               receipts, correcting GL codes, manually exporting data to ERP systems. Ozonex
               eliminates every one of those steps by connecting booking approval directly to expense
-              accounting, with no human in between.
+              accounting, with no human in between.{" "}
+              <a
+                href="/travel-approval-workflows"
+                style={{ color: "#2563EB", textDecoration: "underline" }}
+              >
+                See how approval workflows work
+              </a>
             </p>
             <p
               style={{

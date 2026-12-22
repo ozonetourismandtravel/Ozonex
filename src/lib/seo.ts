@@ -21,6 +21,12 @@ export const SOCIAL_PROFILES = [
   { label: "YouTube (India)", href: "https://www.youtube.com/@ozonetourism" },
 ] as const;
 
+// Directory listings: added to the Organization schema's sameAs only (not shown in the footer).
+// Add Capterra, Crunchbase etc. here once a live profile exists.
+export const DIRECTORY_PROFILES = [
+  { label: "G2", href: "https://www.g2.com/products/ozonex/reviews" },
+] as const;
+
 // Google Analytics 4 (Google tag) for ozonextravel.com
 export const COM_GA4_ID = "G-70VQN43JLV";
 
