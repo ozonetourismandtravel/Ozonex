@@ -299,6 +299,11 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
   }
 
   if (uae) {
+    // Links marked data-india-only point to posts published on .com only (404 on .ae):
+    // hide them and drop their href, so visitors and crawlers on .ae never reach a 404.
+    html = html.replace(/(<a data-india-only="true") href="[^"]*"/g, "$1");
+    headExtras.push("<style>[data-india-only]{display:none!important}</style>");
+
     // GTM goes as high in <head> as possible, per Google's install guidance.
     // (after <meta charset> when present, so the charset stays in the first bytes).
     const charset = /<meta[^>]+charset=[^>]*>/i;
