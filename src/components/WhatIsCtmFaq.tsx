@@ -80,6 +80,13 @@ export function WhatIsCtmFaq() {
           connects to HR and ERP systems such as SAP, Oracle, Workday, Darwinbox and Keka.{" "}
           <a href="/product">See the platform</a> or <a href="/pricing">book a demo</a>.
         </p>
+        <p className="ctm-faq-text" data-india-only="true">
+          <strong>Comparing expense tools?</strong> Read our guide to{" "}
+          <a data-india-only="true" href="/blogs/travel-expense-management-software-india">
+            travel expense management software in India
+          </a>
+          .
+        </p>
       </div>
 
       <style>{`
