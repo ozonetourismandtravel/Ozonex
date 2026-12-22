@@ -968,6 +968,18 @@ function Module3() {
             automatically using booking reference data. By the time the trip ends, the expense
             report is already 80% complete — without the employee doing anything.
           </p>
+          <p
+            data-india-only="true"
+            style={{ fontFamily: "Poppins, sans-serif", fontSize: 14, marginTop: 16, maxWidth: 380 }}
+          >
+            <a
+              data-india-only="true"
+              href="/blogs/travel-expense-management-software-india"
+              style={{ color: "#2563EB", textDecoration: "underline" }}
+            >
+              Guide: travel expense management software in India
+            </a>
+          </p>
           <div style={{ marginTop: 32 }}>
             {[
               ["80%", "of expense report auto-completed before the employee submits"],
