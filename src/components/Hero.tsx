@@ -58,10 +58,8 @@ function Index() {
               Intelligent Travel
             </p>
             <h1 className="font-display text-3xl leading-[0.95] font-semibold tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-[2.7rem] [@media(min-width:1024px)_and_(min-height:820px)]:lg:text-[3.4rem]">
-              Smartest
-              <br />
-              Corporate Travel
-              <br />
+              Smartest <br />
+              Corporate Travel <br />
               <span style={{ color: BRONZE }}>Management</span> Solution.
             </h1>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink/70 sm:max-w-xl lg:max-w-lg lg:text-base">
