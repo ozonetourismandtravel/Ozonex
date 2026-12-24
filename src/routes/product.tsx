@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Nav } from "@/components/Nav";
+import { currentMarket } from "@/lib/market";
 import { ScrollLineV } from "@/components/ScrollLineV";
 import { Footer } from "@/components/Sections";
 import { JsonLd } from "@/components/JsonLd";
@@ -34,25 +35,38 @@ const schema = {
   offers: { "@type": "Offer", url: "https://ozonextravel.com/pricing" },
 };
 
+// Search title and description for ozonextravel.ae. ozonextravel.com keeps its own below.
+const UAE_TITLE = "Corporate Travel Management Platform UAE | Ozonex";
+const UAE_DESCRIPTION =
+  "One platform for UAE finance, HR and travel teams to book trips, route approvals, apply travel policy before booking and match expenses to bookings.";
+
 export const Route = createFileRoute("/product")({
-  head: () => ({
-    meta: [
-      { title: "Corporate Travel Management Platform | Ozonex" },
-      {
-        name: "description",
-        content:
-          "Corporate travel management platform that unifies booking, approvals, policy enforcement and expense tracking for finance, HR and operations teams.",
-      },
-      { property: "og:title", content: "Corporate Travel Management Platform | Ozonex" },
-      {
-        property: "og:description",
-        content:
-          "Unify booking, approvals, expense tracking, and policy enforcement in one connected enterprise travel platform.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "https://ozonextravel.com/product" }],
-  }),
+  head: () => {
+    const uae = currentMarket() === "uae";
+    return {
+      meta: [
+        { title: uae ? UAE_TITLE : "Corporate Travel Management Platform | Ozonex" },
+        {
+          name: "description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "Corporate travel management platform that unifies booking, approvals, policy enforcement and expense tracking for finance, HR and operations teams.",
+        },
+        {
+          property: "og:title",
+          content: uae ? UAE_TITLE : "Corporate Travel Management Platform | Ozonex",
+        },
+        {
+          property: "og:description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "Unify booking, approvals, expense tracking, and policy enforcement in one connected enterprise travel platform.",
+        },
+        { property: "og:type", content: "website" },
+      ],
+      links: [{ rel: "canonical", href: "https://ozonextravel.com/product" }],
+    };
+  },
   component: ProductPage,
 });
 

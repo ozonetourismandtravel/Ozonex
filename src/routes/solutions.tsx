@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Nav } from "@/components/Nav";
+import { currentMarket } from "@/lib/market";
 import { ScrollLineV } from "@/components/ScrollLineV";
 import { Footer } from "@/components/Sections";
 import { TornEdge } from "@/components/TornEdge";
@@ -29,25 +30,38 @@ const schema = {
   url: "https://ozonextravel.com/solutions",
 };
 
+// Search title and description for ozonextravel.ae. ozonextravel.com keeps its own below.
+const UAE_TITLE = "Corporate Travel Solutions for UAE Teams | Ozonex";
+const UAE_DESCRIPTION =
+  "Corporate travel solutions for UAE enterprises, SMEs, HR and finance teams: policy checks, automated approvals and clear visibility of travel expenses.";
+
 export const Route = createFileRoute("/solutions")({
-  head: () => ({
-    meta: [
-      { title: "Corporate Travel Management Solutions | Ozonex" },
-      {
-        name: "description",
-        content:
-          "Corporate travel management solutions for enterprises, HR, finance and growing SMBs: policy enforcement, automated approvals and live expense visibility.",
-      },
-      { property: "og:title", content: "Corporate Travel Management Solutions | Ozonex" },
-      {
-        property: "og:description",
-        content:
-          "Enterprise travel solutions for HR, Finance, IT, MNCs and SMBs — policy, approvals, expense, all in one platform.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "https://ozonextravel.com/solutions" }],
-  }),
+  head: () => {
+    const uae = currentMarket() === "uae";
+    return {
+      meta: [
+        { title: uae ? UAE_TITLE : "Corporate Travel Management Solutions | Ozonex" },
+        {
+          name: "description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "Corporate travel management solutions for enterprises, HR, finance and growing SMBs: policy enforcement, automated approvals and live expense visibility.",
+        },
+        {
+          property: "og:title",
+          content: uae ? UAE_TITLE : "Corporate Travel Management Solutions | Ozonex",
+        },
+        {
+          property: "og:description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "Enterprise travel solutions for HR, Finance, IT, MNCs and SMBs — policy, approvals, expense, all in one platform.",
+        },
+        { property: "og:type", content: "website" },
+      ],
+      links: [{ rel: "canonical", href: "https://ozonextravel.com/solutions" }],
+    };
+  },
   component: SolutionsPage,
 });
 

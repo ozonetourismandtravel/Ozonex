@@ -2,6 +2,8 @@
 // Visible on the homepage, with matching FAQPage JSON-LD (rendered by the homepage).
 // Every product claim here is stated on /product and /solutions.
 
+import { expenseGuide } from "@/lib/market";
+
 export const WHAT_IS_CTM_QUESTION = "What is corporate travel management software?";
 export const WHAT_IS_CTM_ANSWER =
   "Corporate travel management software is one platform where employees book business trips, managers approve them and finance tracks the cost. It applies the company travel policy while people search, routes requests to the right approver and links every booking to an expense record, so spend is visible as it happens rather than at month-end.";
@@ -42,6 +44,7 @@ export const whatIsCtmFaqSchema = {
 };
 
 export function WhatIsCtmFaq() {
+  const guide = expenseGuide();
   return (
     <section className="ctm-faq" aria-labelledby="what-is-ctm">
       <div className="ctm-faq-wrap">
@@ -80,12 +83,9 @@ export function WhatIsCtmFaq() {
           connects to HR and ERP systems such as SAP, Oracle, Workday, Darwinbox and Keka.{" "}
           <a href="/product">See the platform</a> or <a href="/pricing">book a demo</a>.
         </p>
-        <p className="ctm-faq-text" data-india-only="true">
+        <p className="ctm-faq-text">
           <strong>Comparing expense tools?</strong> Read our guide to{" "}
-          <a data-india-only="true" href="/blogs/travel-expense-management-software-india">
-            travel expense management software in India
-          </a>
-          .
+          <a href={guide.href}>{guide.label}</a>.
         </p>
       </div>
 

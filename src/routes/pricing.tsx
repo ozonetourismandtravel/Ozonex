@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Nav } from "@/components/Nav";
+import { currentMarket } from "@/lib/market";
 import { ScrollLineV } from "@/components/ScrollLineV";
 import { Footer } from "@/components/Sections";
 import { TornEdge } from "@/components/TornEdge";
@@ -11,16 +12,10 @@ import { TornEdge } from "@/components/TornEdge";
 gsap.registerPlugin(ScrollTrigger);
 
 // ---- Region detection ---------------------------------------------------
-// Mirrors the same hostname check used in Footer.tsx (useIsUaeSite) so both
-// components agree on which domain is being served, with no build-time env
-// var to keep in sync. Falls back to false during SSR / before hydration.
-function isUaeHostname(hostname: string): boolean {
-  return hostname.endsWith(".ae");
-}
-
+// Uses currentMarket(), which also works while the server renders the page, so
+// the UAE title and contact details are in the HTML that search engines read.
 function getIsUaeSite(): boolean {
-  if (typeof window === "undefined") return false;
-  return isUaeHostname(window.location.hostname);
+  return currentMarket() === "uae";
 }
 
 type SiteRegion = "com" | "ae";
@@ -39,6 +34,8 @@ const siteConfig = {
     phonePlaceholder: "+91 98765 43210",
     canonical: "https://ozonextravel.com/pricing",
     title: "Corporate Travel Management Pricing & Cost | Ozonex",
+    description:
+      "How much does corporate travel management cost? Ozonex pricing is built around your team size, travel policy and budget. Get a custom quote.",
   },
   ae: {
     contactEmail: "info@flyozone.travel",
@@ -53,6 +50,8 @@ const siteConfig = {
     phonePlaceholder: "+971 56 455 7700",
     canonical: "https://ozonextravel.ae/pricing",
     title: "Corporate Travel Management Pricing UAE | Ozonex",
+    description:
+      "What does corporate travel management cost in the UAE? Ozonex pricing depends on your team size, travel policy and budget. Get a custom quote.",
   },
 } as const satisfies Record<SiteRegion, unknown>;
 
@@ -166,8 +165,7 @@ export const Route = createFileRoute("/pricing")({
         { title: site.title },
         {
           name: "description",
-          content:
-            "How much does corporate travel management cost? Ozonex pricing is built around your team size, travel policy and budget. Get a custom quote.",
+          content: site.description,
         },
         { property: "og:title", content: site.title },
         { property: "og:type", content: "website" },

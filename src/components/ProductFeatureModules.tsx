@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown } from "lucide-react";
 import { TornEdge } from "./TornEdge";
+import { expenseGuide } from "@/lib/market";
 import bookingLounge from "@/assets/mod-booking-lounge.jpg";
 import policyWoman from "@/assets/mod-policy-woman.jpg";
 
@@ -898,6 +899,7 @@ function Module2() {
 /* MODULE 3 — Expense Tracking                                   */
 /* ------------------------------------------------------------ */
 function Module3() {
+  const guide = expenseGuide();
   return (
     <section
       id="expenses"
@@ -969,15 +971,13 @@ function Module3() {
             report is already 80% complete — without the employee doing anything.
           </p>
           <p
-            data-india-only="true"
             style={{ fontFamily: "Poppins, sans-serif", fontSize: 14, marginTop: 16, maxWidth: 380 }}
           >
             <a
-              data-india-only="true"
-              href="/blogs/travel-expense-management-software-india"
+              href={guide.href}
               style={{ color: "#2563EB", textDecoration: "underline" }}
             >
-              Guide: travel expense management software in India
+              Guide: {guide.label}
             </a>
           </p>
           <div style={{ marginTop: 32 }}>

@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Nav } from "@/components/Nav";
+import { currentMarket } from "@/lib/market";
 import { ScrollLineV } from "@/components/ScrollLineV";
 import { Footer } from "@/components/Sections";
 import { TornEdge } from "@/components/TornEdge";
@@ -42,26 +43,39 @@ const schema = {
   url: "https://ozonextravel.com/mice-events",
 };
 
+// Search title and description for ozonextravel.ae. ozonextravel.com keeps its own below.
+const UAE_TITLE = "MICE & Corporate Event Travel UAE | Ozonex";
+const UAE_DESCRIPTION =
+  "MICE travel management for UAE companies: conferences, incentive trips and group travel, from delegate onboarding to post-event reconciliation.";
+
 export const Route = createFileRoute("/mice-events")({
-  head: () => ({
-    meta: [
-      { title: "MICE & Corporate Event Travel Management | Ozonex" },
-      {
-        name: "description",
-        content:
-          "MICE travel management for corporate events, conferences, incentive trips and group travel, from delegate onboarding to post-event reconciliation.",
-      },
-      { property: "og:title", content: "MICE & Corporate Event Travel Management | Ozonex" },
-      {
-        property: "og:description",
-        content:
-          "End-to-end MICE travel logistics on a single platform — conferences, incentive travel, group bookings, event ops.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "/mice-events" },
-    ],
-    links: [{ rel: "canonical", href: "https://ozonextravel.com/mice-events" }],
-  }),
+  head: () => {
+    const uae = currentMarket() === "uae";
+    return {
+      meta: [
+        { title: uae ? UAE_TITLE : "MICE & Corporate Event Travel Management | Ozonex" },
+        {
+          name: "description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "MICE travel management for corporate events, conferences, incentive trips and group travel, from delegate onboarding to post-event reconciliation.",
+        },
+        {
+          property: "og:title",
+          content: uae ? UAE_TITLE : "MICE & Corporate Event Travel Management | Ozonex",
+        },
+        {
+          property: "og:description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "End-to-end MICE travel logistics on a single platform — conferences, incentive travel, group bookings, event ops.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: "/mice-events" },
+      ],
+      links: [{ rel: "canonical", href: "https://ozonextravel.com/mice-events" }],
+    };
+  },
   component: MicePage,
 });
 

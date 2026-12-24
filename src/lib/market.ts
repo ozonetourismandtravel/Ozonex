@@ -25,6 +25,22 @@ export function currentMarket(): Market {
   return marketForHost(currentHostname());
 }
 
+// The travel expense guide published on each site.
+const EXPENSE_GUIDES: Record<Market, { href: string; label: string }> = {
+  india: {
+    href: "/blogs/travel-expense-management-software-india",
+    label: "travel expense management software in India",
+  },
+  uae: {
+    href: "/blogs/travel-expense-management-software-uae",
+    label: "travel expense management software for UAE companies",
+  },
+};
+
+export function expenseGuide(): { href: string; label: string } {
+  return EXPENSE_GUIDES[currentMarket()];
+}
+
 export function originForMarket(market: Market): string {
   return market === "uae" ? AE_ORIGIN : COM_ORIGIN;
 }
