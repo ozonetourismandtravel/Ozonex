@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Nav } from "@/components/Nav";
+import { currentMarket } from "@/lib/market";
 import { ScrollLineV } from "@/components/ScrollLineV";
 import { Hero } from "@/components/Hero";
 import { Statement } from "@/components/Statement";
@@ -58,25 +59,38 @@ const homeSchema = {
   ],
 };
 
+// Search title and description for ozonextravel.ae. ozonextravel.com keeps its own below.
+const UAE_TITLE = "Corporate Travel Management Software UAE | Ozonex";
+const UAE_DESCRIPTION =
+  "Corporate travel management for UAE companies: booking, approvals, travel policy and expenses in one platform, backed by a 24/7 human travel desk.";
+
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Corporate Travel Management Software | Ozonex" },
-      {
-        name: "description",
-        content:
-          "Ozonex is a corporate travel management platform for booking, approvals, travel policy compliance and expense tracking, in one place for your whole company.",
-      },
-      { property: "og:title", content: "Corporate Travel Management Software | Ozonex" },
-      {
-        property: "og:description",
-        content:
-          "Ozonex is a corporate travel management platform for booking, approvals, travel policy compliance and expense tracking, in one place for your whole company.",
-      },
-      { property: "og:url", content: siteUrl("/") },
-    ],
-    links: [{ rel: "canonical", href: siteUrl("/") }],
-  }),
+  head: () => {
+    const uae = currentMarket() === "uae";
+    return {
+      meta: [
+        { title: uae ? UAE_TITLE : "Corporate Travel Management Software | Ozonex" },
+        {
+          name: "description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "Ozonex is a corporate travel management platform for booking, approvals, travel policy compliance and expense tracking, in one place for your whole company.",
+        },
+        {
+          property: "og:title",
+          content: uae ? UAE_TITLE : "Corporate Travel Management Software | Ozonex",
+        },
+        {
+          property: "og:description",
+          content: uae
+            ? UAE_DESCRIPTION
+            : "Ozonex is a corporate travel management platform for booking, approvals, travel policy compliance and expense tracking, in one place for your whole company.",
+        },
+        { property: "og:url", content: siteUrl("/") },
+      ],
+      links: [{ rel: "canonical", href: siteUrl("/") }],
+    };
+  },
   component: Index,
 });
 
