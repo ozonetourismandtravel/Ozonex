@@ -2,6 +2,7 @@
    FULLY RESPONSIVE VERSION
 ========================= */
 
+import { currentMarket } from "@/lib/market";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { gsap } from "gsap";
@@ -421,7 +422,8 @@ const CURRENCIES = [
 export function SavingsCalculator() {
   const [employees, setEmployees] = useState(500);
   const [trips, setTrips] = useState(8);
-  const [currencyIdx, setCurrencyIdx] = useState(0);
+  // AED first on ozonextravel.ae, INR first on ozonextravel.com.
+  const [currencyIdx, setCurrencyIdx] = useState(currentMarket() === "uae" ? 2 : 0);
 
   const currency = CURRENCIES[currencyIdx];
 
