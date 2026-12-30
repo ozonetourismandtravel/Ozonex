@@ -4,22 +4,28 @@ import { useEffect, useRef } from "react";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Sections";
 import { TornEdge } from "@/components/TornEdge";
+import { currentMarket } from "@/lib/market";
 import heroImage from "@/assets/cbt-hero.jpg";
+
+const UAE_TITLE = "Ozonex CBT: Corporate Booking Tool for UAE Companies";
+const UAE_DESCRIPTION =
+  "Ozonex CBT helps UAE companies control travel at booking: policy applies upfront, approvers see full context and finance sees spend as it is committed.";
+const isUae = () => currentMarket() === "uae";
 
 export const Route = createFileRoute("/cbt")({
   head: () => ({
     meta: [
-      { title: "OZONEX CBT — Control Built into Every Booking" },
+      { title: isUae() ? UAE_TITLE : "OZONEX CBT — Control Built into Every Booking" },
       {
         name: "description",
         content:
-          "Ozonex CBT moves travel control into the booking: policy applies upfront, approvers decide with full context and finance sees spend as it's committed.",
+          isUae() ? UAE_DESCRIPTION : "Ozonex CBT moves travel control into the booking: policy applies upfront, approvers decide with full context and finance sees spend as it's committed.",
       },
-      { property: "og:title", content: "OZONEX CBT — Control Built into Every Booking" },
+      { property: "og:title", content: isUae() ? UAE_TITLE : "OZONEX CBT — Control Built into Every Booking" },
       {
         property: "og:description",
         content:
-          "Policy applied before booking, complete context at approval, and committed spend visible to finance in real time.",
+          isUae() ? UAE_DESCRIPTION : "Policy applied before booking, complete context at approval, and committed spend visible to finance in real time.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
