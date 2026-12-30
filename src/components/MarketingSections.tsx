@@ -444,11 +444,11 @@ export function SavingsCalculator() {
 
         <div className="calc-card">
           <div className="calc-currency">
-            {CURRENCIES.map((c, i) => (
+            {(currentMarket() === "uae" ? [...CURRENCIES].reverse() : CURRENCIES).map((c) => (
               <button
                 key={c.label}
-                onClick={() => setCurrencyIdx(i)}
-                className={`calc-btn ${currencyIdx === i ? "active" : ""}`}
+                onClick={() => setCurrencyIdx(CURRENCIES.indexOf(c))}
+                className={`calc-btn ${currency === c ? "active" : ""}`}
               >
                 {c.label}
               </button>

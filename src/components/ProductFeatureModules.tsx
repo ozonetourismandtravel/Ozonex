@@ -3,9 +3,48 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown } from "lucide-react";
 import { TornEdge } from "./TornEdge";
-import { expenseGuide } from "@/lib/market";
+import { currentMarket, expenseGuide } from "@/lib/market";
 import bookingLounge from "@/assets/mod-booking-lounge.jpg";
 import policyWoman from "@/assets/mod-policy-woman.jpg";
+
+// Sample figures in the product mockups: AED and UAE routes on ozonextravel.ae,
+// rupees and Indian routes on ozonextravel.com.
+const SAMPLES = {
+  india: {
+    symbol: "₹",
+    locale: "en-IN",
+    total: "4280000",
+    avg: "₹ 38K",
+    benchmark: "vs ₹56K avg",
+    trips: [
+      ["R. Sharma", "Mumbai → Dubai", "₹ 82,400", "MATCHED"],
+      ["P. Iyer", "Delhi → Singapore", "₹ 1,14,000", "MATCHED"],
+      ["A. Khan", "Bengaluru → London", "₹ 2,28,000", "PENDING"],
+      ["S. Mehta", "Chennai → NYC", "₹ 1,96,000", "MATCHED"],
+    ],
+    spend: "₹ 2.4 Cr",
+    savings: "₹ 38L",
+    gl: ["₹4,82,000", "₹2,14,000", "₹6,90,000", "₹1,08,000"],
+  },
+  uae: {
+    symbol: "AED",
+    locale: "en-US",
+    total: "428000",
+    avg: "AED 3.8K",
+    benchmark: "vs AED 5.6K avg",
+    trips: [
+      ["S. Ahmed", "Dubai → Riyadh", "AED 2,150", "MATCHED"],
+      ["L. Haddad", "Abu Dhabi → London", "AED 6,900", "MATCHED"],
+      ["A. Khan", "Dubai → Singapore", "AED 5,400", "PENDING"],
+      ["M. Thomas", "Dubai → Mumbai", "AED 1,850", "MATCHED"],
+    ],
+    spend: "AED 2.4M",
+    savings: "AED 380K",
+    gl: ["AED 48,200", "AED 21,400", "AED 69,000", "AED 10,800"],
+  },
+};
+
+const samples = () => SAMPLES[currentMarket()];
 
 export function ProductFeatureModules() {
   const root = useRef<HTMLDivElement>(null);
@@ -24,7 +63,7 @@ export function ProductFeatureModules() {
           scrollTrigger: { trigger: el, start: "top 85%" },
           onUpdate: () => {
             const n = Math.round(obj.v);
-            el.textContent = fmt === "comma" ? n.toLocaleString("en-IN") : String(n);
+            el.textContent = fmt === "comma" ? n.toLocaleString(samples().locale) : String(n);
           },
         });
       });
@@ -1054,11 +1093,11 @@ function Module3() {
 
             <div style={{ marginTop: 24, display: "flex", alignItems: "baseline", gap: 6 }}>
               <span style={{ fontFamily: "Poppins, sans-serif", fontSize: 16, color: "#1C1410" }}>
-                ₹
+                {samples().symbol}
               </span>
               <span
                 className="font-display pfm-count"
-                data-to="4280000"
+                data-to={samples().total}
                 data-fmt="comma"
                 style={{
                   fontSize: "clamp(36px,8vw,64px)",
@@ -1152,7 +1191,7 @@ function Module3() {
                   className="font-display"
                   style={{ fontSize: "clamp(16px,3vw,28px)", color: "#1C1410", lineHeight: 1 }}
                 >
-                  ₹ 38K
+                  {samples().avg}
                 </div>
                 <div
                   style={{
@@ -1176,7 +1215,7 @@ function Module3() {
                     marginTop: 8,
                   }}
                 >
-                  vs ₹56K avg
+                  {samples().benchmark}
                 </div>
               </div>
               <div
@@ -1238,12 +1277,7 @@ function Module3() {
                   <span>Amount</span>
                   <span>Status</span>
                 </div>
-                {[
-                  ["R. Sharma", "Mumbai → Dubai", "₹ 82,400", "MATCHED"],
-                  ["P. Iyer", "Delhi → Singapore", "₹ 1,14,000", "MATCHED"],
-                  ["A. Khan", "Bengaluru → London", "₹ 2,28,000", "PENDING"],
-                  ["S. Mehta", "Chennai → NYC", "₹ 1,96,000", "MATCHED"],
-                ].map(([t, d, a, s]) => (
+                {samples().trips.map(([t, d, a, s]) => (
                   <div
                     key={t}
                     className="m3-row"
@@ -1788,7 +1822,7 @@ function CFOTab() {
                 lineHeight: 1,
               }}
             >
-              ₹ 2.4 Cr
+              {samples().spend}
             </div>
             <div
               style={{
@@ -1813,7 +1847,7 @@ function CFOTab() {
                 lineHeight: 1,
               }}
             >
-              ₹ 38L
+              {samples().savings}
             </div>
             <div
               style={{
@@ -2090,10 +2124,10 @@ function FinanceTab() {
               <span>Status</span>
             </div>
             {[
-              ["Sales", "₹4,82,000", "7410-SAL", "READY"],
-              ["Marketing", "₹2,14,000", "7410-MKT", "READY"],
-              ["Operations", "₹6,90,000", "7410-OPS", "REVIEW"],
-              ["Tech", "₹1,08,000", "7410-TCH", "READY"],
+              ["Sales", samples().gl[0], "7410-SAL", "READY"],
+              ["Marketing", samples().gl[1], "7410-MKT", "READY"],
+              ["Operations", samples().gl[2], "7410-OPS", "REVIEW"],
+              ["Tech", samples().gl[3], "7410-TCH", "READY"],
             ].map(([d, a, g, s]) => (
               <div
                 key={d}

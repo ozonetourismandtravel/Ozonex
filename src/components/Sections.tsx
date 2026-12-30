@@ -6,6 +6,7 @@ import hr from "@/assets/who-hr.jpg";
 import exec from "@/assets/who-exec.jpg";
 import cta from "@/assets/cta-skyline.jpg";
 import { CONTACT } from "@/config/contact";
+import { currentMarket } from "@/lib/market";
 import { SOCIAL_PROFILES } from "@/lib/seo";
 import demoVideo from "@/assets/ozonex-demo.mp4";
 
@@ -678,8 +679,8 @@ function sortOffices(offices: string[]): string[] {
 // swap in UAE-specific contact details, cities heading, city list, and
 // whether the D-U-N-S seal (India-only registration) is shown.
 function useIsUaeSite(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.location.hostname.endsWith(".ae");
+  // currentMarket() also works while the server renders, so search engines get the right details.
+  return currentMarket() === "uae";
 }
 
 type FooterLinkItem = {
@@ -718,7 +719,7 @@ export function Footer() {
   ];
 
   const cityLinks = isUaeSite ? cityLinksUae : cityLinksIndia;
-  const citiesHeading = isUaeSite ? "Metro Cities in Dubai" : "Metro Cities in India";
+  const citiesHeading = isUaeSite ? "Areas we serve in Dubai" : "Metro Cities in India";
 
   const contactEmail = isUaeSite ? "info@flyozone.travel" : "tresaj@ozonegroupglobal.com";
   const whatsappNumber = isUaeSite ? "971564557700" : CONTACT.whatsappNumber;

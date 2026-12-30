@@ -1,3 +1,4 @@
+import { currentMarket } from "@/lib/market";
 import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/seo";
 import { useEffect } from "react";
@@ -237,7 +238,10 @@ function AboutPage() {
 
         <p className="hero-fade about-hero-text">
           Ozonex is the corporate travel management platform by Ozone Tourism and Travel — operating
-          across India, the Middle East, and beyond.
+          across{" "}
+          {currentMarket() === "uae"
+            ? "the UAE, the wider Middle East, India and beyond."
+            : "India, the Middle East, and beyond."}
         </p>
 
         <div className="hero-fade about-tags">
@@ -276,7 +280,11 @@ function AboutPage() {
               bottlenecks instead of safeguards.
             </p>
 
-            <p>Today we operate across India, the Middle East, Asia, and beyond.</p>
+            <p>
+              {currentMarket() === "uae"
+                ? "Today we operate across the UAE, the wider Middle East, India and beyond."
+                : "Today we operate across India, the Middle East, Asia, and beyond."}
+            </p>
           </div>
         </div>
 
