@@ -3,6 +3,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Sections";
 import { JsonLd } from "@/components/JsonLd";
 import { TornEdge } from "@/components/TornEdge";
+import { agencyVsPlatformGuideHref } from "@/lib/market";
 
 // Feature page: travel approval workflows (India, ozonextravel.com).
 // Keyword Map row 8. Every product claim here is stated on /product
@@ -74,6 +75,11 @@ export const Route = createFileRoute("/travel-approval-workflows")({
   component: TravelApprovalWorkflowsPage,
 });
 
+// Each site has its own version of this post, so the link is picked per request.
+function AgencyVsPlatformLink() {
+  return <a href={agencyVsPlatformGuideHref()}>travel agency or online booking platform</a>;
+}
+
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
     title: "Rules that match how your company approves travel",
@@ -125,9 +131,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         connections assign each traveller's policy from their grade. If an approval or booking
         can't be resolved in the platform, the Ozonex 24/7 human travel desk takes over. Weighing
         options? Compare a{" "}
-        <a href="/blogs/corporate-travel-agency-vs-online-booking-platform-india">
-          travel agency or online booking platform
-        </a>
+        <AgencyVsPlatformLink />
         .
       </>
     ),
