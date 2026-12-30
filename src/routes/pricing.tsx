@@ -661,7 +661,10 @@ function PricingPage() {
                       onChange={handleChange}
                       style={inputStyle}
                     >
-                      {demoTimezones.map((t) => (
+                      {(getIsUaeSite()
+                        ? [demoTimezones[1], demoTimezones[0], ...demoTimezones.slice(2)]
+                        : demoTimezones
+                      ).map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -868,7 +871,7 @@ function PricingPage() {
         </div>
 
         <div className="max-w-[1320px] mx-auto mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {offices.map((o) => (
+          {(getIsUaeSite() ? [...offices].reverse() : offices).map((o) => (
             <div
               key={o.city}
               className="office-card"
