@@ -1,3 +1,4 @@
+import { currentMarket } from "@/lib/market";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -33,6 +34,7 @@ const stats = [
 ];
 
 export function Stats() {
+  const uae = currentMarket() === "uae";
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -86,14 +88,15 @@ export function Stats() {
             Locations
           </h2>
           <p className="stats-subtext">
-            Strategic hubs across India and the UAE — ensuring truly global coverage with
-            seamless coordination and reliable support.
+            {uae
+              ? "Our Dubai office supports companies across the UAE, backed by our teams in India."
+              : "Strategic hubs across India and the UAE — ensuring truly global coverage with seamless coordination and reliable support."}
           </p>
         </div>
 
         {/* Location tags */}
         <div className="stats-tags">
-          {["India", "UAE"].map((loc) => (
+          {(uae ? ["UAE", "India"] : ["India", "UAE"]).map((loc) => (
             <span key={loc} className="stats-tag">
               {loc}
             </span>
