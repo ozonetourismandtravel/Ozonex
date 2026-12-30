@@ -81,3 +81,16 @@ export const INDIA_ONLY_PATHS = [
   "/corporate-travel-management-delhi",
   "/travel-approval-workflows",
 ] as const;
+
+// Older posts that replace their "updated July 2026" versions (approved D13, 1 Dec 2026).
+// The newer URLs 301 to these and are left out of the sitemap and the /blogs listing.
+export const MERGED_BLOG_SLUGS: Record<string, string> = {
+  "what-is-corporate-travel-management-a-complete-india-guide-updated-july-2026":
+    "what-is-corporate-travel-management-a-complete-india-guide",
+  "how-to-manage-employee-business-travel-expenses-in-india-the-complete-guide-updated-july-2026":
+    "how-to-manage-employee-business-travel-expenses-in-india",
+  "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies-updated-july-2026":
+    "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies",
+  "how-to-save-30-on-corporate-travel-in-india-12-proven-strategies-updated-july-2026":
+    "how-to-save-30-on-corporate-travel-in-india-12-proven-strategies",
+};
