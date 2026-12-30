@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import worldMap from "@/assets/world-map.jpg";
+import { currentMarket } from "@/lib/market";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,8 +31,7 @@ const INK = "#1A1712";
 // consistent and in one place per file. If you've since centralized
 // this into a shared hook/util, swap this out for that import.
 function useIsUaeSite() {
-  if (typeof window === "undefined") return false;
-  return window.location.hostname.endsWith(".ae");
+  return currentMarket() === "uae";
 }
 
 function Index() {
@@ -58,9 +58,19 @@ function Index() {
               Intelligent Travel
             </p>
             <h1 className="font-display text-3xl leading-[0.95] font-semibold tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-[2.7rem] [@media(min-width:1024px)_and_(min-height:820px)]:lg:text-[3.4rem]">
-              Smartest <br />
-              Corporate Travel <br />
-              <span style={{ color: BRONZE }}>Management</span> Solution.
+              {isUae ? (
+                <>
+                  Corporate Travel <br />
+                  <span style={{ color: BRONZE }}>Management</span> for <br />
+                  UAE Companies
+                </>
+              ) : (
+                <>
+                  Smartest <br />
+                  Corporate Travel <br />
+                  <span style={{ color: BRONZE }}>Management</span> Solution.
+                </>
+              )}
             </h1>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink/70 sm:max-w-xl lg:max-w-lg lg:text-base">
               Ozonex is the all-in-one corporate travel platform that handles bookings, approvals,
