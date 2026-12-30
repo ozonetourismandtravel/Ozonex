@@ -8,6 +8,7 @@ import {
   AE_ORIGIN,
   COM_GA4_ID,
   COM_ORIGIN,
+  INDIA_ONLY_BLOG_SLUGS,
   INDIA_ONLY_PATHS,
   MERGED_BLOG_SLUGS,
   STATIC_PATHS,
@@ -177,6 +178,7 @@ async function sitemapXml(origin: string, uae: boolean): Promise<Response> {
       const data = (await res.json()) as { result?: { slug?: string; updated?: string }[] };
       for (const post of data.result ?? []) {
         if (!post.slug || MERGED_BLOG_SLUGS[post.slug]) continue;
+        if (uae && INDIA_ONLY_BLOG_SLUGS.has(post.slug)) continue;
         entries.push({
           loc: `${origin}/blogs/${encodeURIComponent(post.slug)}`,
           lastmod: post.updated ? post.updated.slice(0, 10) : undefined,
@@ -252,7 +254,10 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
   const publishOnTag = /<meta[^>]+name=["']ozonex:publish-on["'][^>]*>/i;
   const publishOn = html.match(publishOnTag)?.[0].match(/content=["']([^"']*)["']/i)?.[1] ?? "both";
   html = html.replace(publishOnTag, "");
-  const singleMarketPost = publishOn === "india" || publishOn === "uae";
+  const singleMarketPost =
+    publishOn === "india" ||
+    publishOn === "uae" ||
+    INDIA_ONLY_BLOG_SLUGS.has(path.replace(/^\/blogs\//, ""));
 
   html = html.replace(/https:\/\/(www\.)?ozonex\.com/g, COM_ORIGIN);
   html = html.replace(/https:\/\/www\.ozonextravel\.com/g, COM_ORIGIN);
@@ -327,8 +332,16 @@ export default {
       }
 
       const origin = originForHost(host);
-      const mergedSlug =
-        MERGED_BLOG_SLUGS[url.pathname.replace(/^\/blogs\//, "").replace(/\/$/, "")];
+      const pathSlug = url.pathname.replace(/^\/blogs\//, "").replace(/\/$/, "");
+      const mergedSlug = MERGED_BLOG_SLUGS[pathSlug];
+      const postSlug = mergedSlug ?? pathSlug;
+      if (
+        isUaeHost(host) &&
+        url.pathname.startsWith("/blogs/") &&
+        INDIA_ONLY_BLOG_SLUGS.has(postSlug)
+      ) {
+        return Response.redirect(`${COM_ORIGIN}/blogs/${postSlug}${url.search}`, 301);
+      }
       if (mergedSlug && url.pathname.startsWith("/blogs/")) {
         url.pathname = `/blogs/${mergedSlug}`;
         return Response.redirect(url.toString(), 301);
