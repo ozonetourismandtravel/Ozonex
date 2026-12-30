@@ -4,22 +4,28 @@ import { useEffect, useRef } from "react";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Sections";
 import { TornEdge } from "@/components/TornEdge";
+import { currentMarket } from "@/lib/market";
 import heroImage from "@/assets/b2b-hero.jpg";
+
+const UAE_TITLE = "Ozonex B2B for UAE Travel Agencies";
+const UAE_DESCRIPTION =
+  "Ozonex B2B gives UAE travel agencies flights, hotels, buses, cabs, visa support and insurance in one dashboard, with instant ticketing and clear commissions.";
+const isUae = () => currentMarket() === "uae";
 
 export const Route = createFileRoute("/b2b")({
   head: () => ({
     meta: [
-      { title: "OZONEX B2B — Empowering Travel Partners" },
+      { title: isUae() ? UAE_TITLE : "OZONEX B2B — Empowering Travel Partners" },
       {
         name: "description",
         content:
-          "Ozonex B2B brings flights, hotels, buses, cabs, visa support and insurance into one dashboard for travel agencies ready to grow.",
+          isUae() ? UAE_DESCRIPTION : "Ozonex B2B brings flights, hotels, buses, cabs, visa support and insurance into one dashboard for travel agencies ready to grow.",
       },
-      { property: "og:title", content: "OZONEX B2B — Empowering Travel Partners" },
+      { property: "og:title", content: isUae() ? UAE_TITLE : "OZONEX B2B — Empowering Travel Partners" },
       {
         property: "og:description",
         content:
-          "One login, every product. Instant ticketing, clear commissions and dedicated partner support for travel agencies.",
+          isUae() ? UAE_DESCRIPTION : "One login, every product. Instant ticketing, clear commissions and dedicated partner support for travel agencies.",
       },
     ],
   }),
