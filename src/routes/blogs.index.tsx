@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { siteUrl } from "@/lib/seo";
+import { MERGED_BLOG_SLUGS, siteUrl } from "@/lib/seo";
 import { client } from "../lib/sanity";
 import { BLOG_MARKET_FILTER, currentMarket } from "../lib/market";
 import { createImageUrlBuilder } from "@sanity/image-url";
@@ -57,7 +57,8 @@ export const Route = createFileRoute("/blogs/")({
       `,
         { market: currentMarket() },
       );
-      return blogs ?? [];
+      // Merged posts 301 to their replacement, which is already in the list.
+      return (blogs ?? []).filter((blog: any) => !MERGED_BLOG_SLUGS[blog?.slug?.current]);
     } catch (error) {
       console.error("Failed to fetch blogs:", error);
       return [];
