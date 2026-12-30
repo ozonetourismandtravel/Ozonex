@@ -1,3 +1,4 @@
+import { currentMarket } from "@/lib/market";
 import { useState, useRef } from "react";
 import { publicSupabase } from "@/lib/supabaseClient"; // adjust path to your actual publicSupabase client
 
@@ -40,10 +41,9 @@ const MAX_FILE_SIZE_MB = 5;
 const ACCEPTED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 // Detects whether the form is being rendered on the .ae site so we can
-// tweak locale-specific UI bits (currently just the phone placeholder).
+// tweak locale-specific UI bits (phone placeholder, default country and country order).
 function useIsUaeSite(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.location.hostname.endsWith(".ae");
+  return currentMarket() === "uae";
 }
 
 interface FormState {
@@ -64,7 +64,7 @@ export function RegistrationForm() {
     email: "",
     phone: "",
     businessCategory: "",
-    country: "",
+    country: isUaeSite ? "uae" : "",
   });
 
   const [files, setFiles] = useState<Partial<Record<DocType, File>>>({});
@@ -285,8 +285,17 @@ export function RegistrationForm() {
             className="w-full border rounded-md px-3 py-2 bg-white"
           >
             <option value="">Select country</option>
-            <option value="india">India</option>
-            <option value="uae">UAE</option>
+            {isUaeSite ? (
+              <>
+                <option value="uae">UAE</option>
+                <option value="india">India</option>
+              </>
+            ) : (
+              <>
+                <option value="india">India</option>
+                <option value="uae">UAE</option>
+              </>
+            )}
           </select>
         </Field>
       </div>
