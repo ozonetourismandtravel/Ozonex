@@ -4,22 +4,28 @@ import { useEffect, useRef } from "react";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Sections";
 import { TornEdge } from "@/components/TornEdge";
+import { currentMarket } from "@/lib/market";
 import heroImage from "@/assets/b2e-hero.jpg";
+
+const UAE_TITLE = "Ozonex B2E: Travel Management for UAE Enterprises";
+const UAE_DESCRIPTION =
+  "Ozonex B2E gives UAE enterprises one system for corporate bookings, approvals, duty of care and spend, so travel policy and budget work together.";
+const isUae = () => currentMarket() === "uae";
 
 export const Route = createFileRoute("/b2e")({
   head: () => ({
     meta: [
-      { title: "OZONEX B2E — Smarter Travel for Enterprises" },
+      { title: isUae() ? UAE_TITLE : "OZONEX B2E — Smarter Travel for Enterprises" },
       {
         name: "description",
         content:
-          "Ozonex B2E connects corporate bookings, approvals, duty of care and spend into one system so policy and budget finally work together.",
+          isUae() ? UAE_DESCRIPTION : "Ozonex B2E connects corporate bookings, approvals, duty of care and spend into one system so policy and budget finally work together.",
       },
-      { property: "og:title", content: "OZONEX B2E — Smarter Travel for Enterprises" },
+      { property: "og:title", content: isUae() ? UAE_TITLE : "OZONEX B2E — Smarter Travel for Enterprises" },
       {
         property: "og:description",
         content:
-          "Bookings that stay in policy, approvals that route themselves, and real-time spend visibility for finance teams.",
+          isUae() ? UAE_DESCRIPTION : "Bookings that stay in policy, approvals that route themselves, and real-time spend visibility for finance teams.",
       },
     ],
   }),
