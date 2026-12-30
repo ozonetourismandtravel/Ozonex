@@ -65,6 +65,25 @@ export const Route = createFileRoute("/solutions")({
   component: SolutionsPage,
 });
 
+// Client quotes: ozonextravel.ae shows the UAE client's quote only.
+const clientQuotes = () => {
+  const quotes = [
+    [
+      "Before Ozonex, our finance team spent 3 days every month reconciling travel expenses. Now it takes 2 hours. The GL export is accurate the first time, every time.",
+      "VP Finance, Manufacturing Conglomerate, Mumbai",
+    ],
+    [
+      "The duty of care feature alone justified the implementation. Knowing where our people are in real time — without anyone having to check in — changed how our HR team operates.",
+      "Head of HR Operations, Technology Services Company, Bengaluru",
+    ],
+    [
+      "We went from 6 different booking methods across our offices to one platform in 4 weeks. The policy enforcement works exactly as configured. No exceptions unless we allow them.",
+      "COO, Global Logistics Group, Dubai",
+    ],
+  ];
+  return currentMarket() === "uae" ? quotes.slice(2) : quotes;
+};
+
 function SolutionsPage() {
   const root = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -1296,23 +1315,10 @@ function SolutionsPage() {
           </div>
         </div>
         <div
-          className="sol-quotes max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-3"
+          className={`sol-quotes mx-auto grid grid-cols-1 ${currentMarket() === "uae" ? "max-w-[760px]" : "max-w-[1320px] md:grid-cols-3"}`}
           style={{ gap: 40 }}
         >
-          {[
-            [
-              "Before Ozonex, our finance team spent 3 days every month reconciling travel expenses. Now it takes 2 hours. The GL export is accurate the first time, every time.",
-              "VP Finance, Manufacturing Conglomerate, Mumbai",
-            ],
-            [
-              "The duty of care feature alone justified the implementation. Knowing where our people are in real time — without anyone having to check in — changed how our HR team operates.",
-              "Head of HR Operations, Technology Services Company, Bengaluru",
-            ],
-            [
-              "We went from 6 different booking methods across our offices to one platform in 4 weeks. The policy enforcement works exactly as configured. No exceptions unless we allow them.",
-              "COO, Global Logistics Group, Dubai",
-            ],
-          ].map(([q, a]) => (
+          {clientQuotes().map(([q, a]) => (
             <div key={a} className="sol-quote">
               <div
                 className="font-display"
