@@ -8,7 +8,9 @@ import {
   AE_ORIGIN,
   COM_GA4_ID,
   COM_ORIGIN,
+  INDIA_ONLY_BLOG_SLUGS,
   INDIA_ONLY_PATHS,
+  MERGED_BLOG_SLUGS,
   STATIC_PATHS,
   isUaeHost,
   BLOG_MARKET_FILTER,
@@ -91,19 +93,6 @@ function sanityBlogSlugsUrl(market: Market): string {
     `&${encodeURIComponent("$market")}=${encodeURIComponent(JSON.stringify(market))}`
   );
 }
-
-// Older posts that replace their "updated July 2026" versions (approved D13, 1 Dec 2026).
-// The newer URLs 301 to these and are left out of the sitemap.
-const MERGED_BLOG_SLUGS: Record<string, string> = {
-  "what-is-corporate-travel-management-a-complete-india-guide-updated-july-2026":
-    "what-is-corporate-travel-management-a-complete-india-guide",
-  "how-to-manage-employee-business-travel-expenses-in-india-the-complete-guide-updated-july-2026":
-    "how-to-manage-employee-business-travel-expenses-in-india",
-  "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies-updated-july-2026":
-    "navan-vs-mybiz-vs-ozonex-which-corporate-travel-platform-is-right-for-indian-companies",
-  "how-to-save-30-on-corporate-travel-in-india-12-proven-strategies-updated-july-2026":
-    "how-to-save-30-on-corporate-travel-in-india-12-proven-strategies",
-};
 
 function isIndiaOnlyPath(pathname: string): boolean {
   return (INDIA_ONLY_PATHS as readonly string[]).includes(pathname);
@@ -189,6 +178,7 @@ async function sitemapXml(origin: string, uae: boolean): Promise<Response> {
       const data = (await res.json()) as { result?: { slug?: string; updated?: string }[] };
       for (const post of data.result ?? []) {
         if (!post.slug || MERGED_BLOG_SLUGS[post.slug]) continue;
+        if (uae && INDIA_ONLY_BLOG_SLUGS.has(post.slug)) continue;
         entries.push({
           loc: `${origin}/blogs/${encodeURIComponent(post.slug)}`,
           lastmod: post.updated ? post.updated.slice(0, 10) : undefined,
@@ -264,7 +254,10 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
   const publishOnTag = /<meta[^>]+name=["']ozonex:publish-on["'][^>]*>/i;
   const publishOn = html.match(publishOnTag)?.[0].match(/content=["']([^"']*)["']/i)?.[1] ?? "both";
   html = html.replace(publishOnTag, "");
-  const singleMarketPost = publishOn === "india" || publishOn === "uae";
+  const singleMarketPost =
+    publishOn === "india" ||
+    publishOn === "uae" ||
+    INDIA_ONLY_BLOG_SLUGS.has(path.replace(/^\/blogs\//, ""));
 
   html = html.replace(/https:\/\/(www\.)?ozonex\.com/g, COM_ORIGIN);
   html = html.replace(/https:\/\/www\.ozonextravel\.com/g, COM_ORIGIN);
@@ -283,12 +276,8 @@ async function rewriteHtml(response: Response, url: URL): Promise<Response> {
 
   if (url.pathname.startsWith("/admin")) {
     headExtras.push(`<meta name="robots" content="noindex, nofollow"/>`);
-  } else if (singleMarketPost) {
-    // Post exists on one domain only: no alternate on the other domain.
-    headExtras.push(
-      `<link rel="alternate" hreflang="${publishOn === "uae" ? "en-AE" : "en-IN"}" href="${xmlEscape(selfUrl)}"/>`,
-    );
-  } else {
+  } else if (!singleMarketPost) {
+    // Posts on one domain only have no alternate version, so they get no hreflang.
     const comUrl = path === "/" ? `${COM_ORIGIN}/` : `${COM_ORIGIN}${path}`;
     const aeUrl = path === "/" ? `${AE_ORIGIN}/` : `${AE_ORIGIN}${path}`;
     headExtras.push(`<link rel="alternate" hreflang="en-IN" href="${xmlEscape(comUrl)}"/>`);
@@ -343,8 +332,16 @@ export default {
       }
 
       const origin = originForHost(host);
-      const mergedSlug =
-        MERGED_BLOG_SLUGS[url.pathname.replace(/^\/blogs\//, "").replace(/\/$/, "")];
+      const pathSlug = url.pathname.replace(/^\/blogs\//, "").replace(/\/$/, "");
+      const mergedSlug = MERGED_BLOG_SLUGS[pathSlug];
+      const postSlug = mergedSlug ?? pathSlug;
+      if (
+        isUaeHost(host) &&
+        url.pathname.startsWith("/blogs/") &&
+        INDIA_ONLY_BLOG_SLUGS.has(postSlug)
+      ) {
+        return Response.redirect(`${COM_ORIGIN}/blogs/${postSlug}${url.search}`, 301);
+      }
       if (mergedSlug && url.pathname.startsWith("/blogs/")) {
         url.pathname = `/blogs/${mergedSlug}`;
         return Response.redirect(url.toString(), 301);

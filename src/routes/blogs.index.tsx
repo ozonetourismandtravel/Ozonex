@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { siteUrl } from "@/lib/seo";
+import { INDIA_ONLY_BLOG_SLUGS, MERGED_BLOG_SLUGS, siteUrl } from "@/lib/seo";
 import { client } from "../lib/sanity";
 import { BLOG_MARKET_FILTER, currentMarket } from "../lib/market";
 import { createImageUrlBuilder } from "@sanity/image-url";
@@ -57,7 +57,13 @@ export const Route = createFileRoute("/blogs/")({
       `,
         { market: currentMarket() },
       );
-      return blogs ?? [];
+      // Merged posts 301 to their replacement, which is already in the list.
+      // India posts are listed on .com only.
+      const uae = currentMarket() === "uae";
+      return (blogs ?? []).filter((blog: any) => {
+        const slug = blog?.slug?.current;
+        return !MERGED_BLOG_SLUGS[slug] && !(uae && INDIA_ONLY_BLOG_SLUGS.has(slug));
+      });
     } catch (error) {
       console.error("Failed to fetch blogs:", error);
       return [];

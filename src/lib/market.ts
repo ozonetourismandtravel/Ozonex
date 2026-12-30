@@ -41,6 +41,16 @@ export function expenseGuide(): { href: string; label: string } {
   return EXPENSE_GUIDES[currentMarket()];
 }
 
+// The "travel agency vs online booking platform" comparison published on each site.
+const AGENCY_VS_PLATFORM_GUIDES: Record<Market, string> = {
+  india: "/blogs/corporate-travel-agency-vs-online-booking-platform-india",
+  uae: "/blogs/corporate-travel-agency-vs-online-booking-platform-uae",
+};
+
+export function agencyVsPlatformGuideHref(): string {
+  return AGENCY_VS_PLATFORM_GUIDES[currentMarket()];
+}
+
 export function originForMarket(market: Market): string {
   return market === "uae" ? AE_ORIGIN : COM_ORIGIN;
 }
